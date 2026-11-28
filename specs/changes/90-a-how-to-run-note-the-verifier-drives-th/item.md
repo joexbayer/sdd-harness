@@ -8,44 +8,63 @@ created: 2026-11-28
 # 90 A how-to-run note the verifier drives the real app with
 
 ## Why
-<!-- The problem in plain words: who hurts, and how. 2-4 lines. -->
+The verifier proves FRs mostly through tests. Behaviour a user sees in a running app (a page, a CLI
+session, an API) goes unproven, because no agent knows how to start, drive and stop the project's app.
+pstack's verification skill and the "trust pyramid" talk: a scripted way to run the app plus a feature
+map makes proof by running cheap.
 
 ## What changes
-<!-- User-visible behaviour. One requirement per entry, each with a concrete example:
-    US-90.1 As a <role> I <action>, so that <outcome>.
-    FR-90.1 WHEN <trigger> THE SYSTEM SHALL <response>.
-      e.g. <input> → <output>
-Start each entry at the beginning of its line, ID first. IDs never change; leave gaps. -->
+US-90.1 As a verifier I start, drive and stop the real app from one note, so that I prove what a user sees.
+FR-90.1 WHEN finish runs and specs/verify.md is missing THE SYSTEM SHALL tell the agent to write it from
+the template (.sdd/core/verify.md) out of what the repo shows, and prove it once by running Start, Ready
+and Stop.
+  e.g. finish: "No specs/verify.md: write it from .sdd/core/verify.md (start, ready, drive, evidence, stop,
+       features), run start → ready → stop once, commit it"
+FR-90.2 WHEN an item adds or changes something a user reaches THE SYSTEM SHALL tell the agent at finish
+to update that feature's line in specs/verify.md.
+  e.g. "orders search · /orders?q= · a search for 'blue' lists only blue orders"
+FR-90.3 WHEN the verifier proves an FR a user sees THE SYSTEM SHALL tell it to drive the app per
+specs/verify.md and save evidence under <git common dir>/sdd/evidence/<item id>/, naming the files.
+  e.g. evidence/42/search-blue.png, evidence/42/session.txt
+FR-90.4 WHEN `sdd review` runs and evidence exists for the item THE SYSTEM SHALL print its folder and
+file count.
+  e.g. evidence  /repo/.git/sdd/evidence/42/ (2 files)
 
 ## Not in scope (optional)
-<!-- What this deliberately leaves out, and where it went. -->
+A feature-map upkeep pass (pstack's maintain skill); committing evidence; launching apps from sdd itself.
 
 ## How
-<!-- What a reviewer needs: an ASCII sketch of the moving parts, key types or signatures,
-and the decisions they would question, each at the start of its line:
-    D-90.1 <decision>, because <reason>. -->
+```
+.sdd/core/verify.md (template, ~15 lines)        specs/verify.md (the project's, committed)
+  Start   <command>                                written once at a finish (FR-90.1),
+  Ready   <what shows it is usable>                features updated per item (FR-90.2)
+  Drive   <harness: curl, browser, tmux, the CLI>           │
+  Evidence <what to capture>                                ▼
+  Stop    <kill what you started>               verifier: start → drive → evidence → stop (FR-90.3)
+  Features: - <name> · <how to reach> · <what proves it>       │
+                                                               ▼
+                                                 .git/sdd/evidence/<id>/  ──>  sdd review (FR-90.4)
+```
+D-90.1 The note lives in specs/ (committed, one per repo), not specs/kb/ (research notes with sources).
+D-90.2 The template is .sdd/core/verify.md, not templates/ (that folder defines item types).
+D-90.3 Written at finish by the building agent, not at init or by the verifier: init cannot see how the
+app runs yet, and the verifier never edits files.
+D-90.4 Evidence stays local, under the shared git dir (all worktrees): screenshots would bloat the repo;
+the verifier's report names the files and review prints the folder.
 
 ## Security
-<!-- Does this touch untrusted input, login or permissions, secrets or personal data, a new
-dependency, files/network/shell, or CI/agent config? If not: "none: <why>". Otherwise, per risk:
-what can go wrong → what we do (an FR with a test, a D line, or "accept: <why>").
-    e.g. uploads are untrusted → FR-90.4 rejects non-images and files over 5 MB
-With standards in [standards] use, add a line "Standards: <name> (<note>), …" or "Standards: none". -->
+none: prompt text, a template, and review listing a local folder.
 
 ## Questions (optional)
 <!-- Q-90.1 <question> → recommend: <answer>. Resolve before building. -->
 
 ## Done when
-<!-- DOD-90.1 <observable outcome>, e.g. "works against staging". -->
+DOD-90.1 On this repo, a finish writes specs/verify.md and the verifier saves evidence that review lists.
 
 ## Tasks (optional)
-<!-- Small, ordered steps the builder does one at a time, each in one sitting, each with a test
-of its own (so it can pass before the next task exists):
-    - [ ] T-90.1 Page the orders query, FR-90.1 (files: src/orders.js; test: npm test -- orders; size: S)
-Size each task `S`, `M` or `L` (none is M): consecutive S tasks go to one builder together, M and
-L ones alone. Add `; expect: fail` for a test written first (it must fail), or
-`; expect: fail "<text>"` (it must fail with that text in its output); without `test:` the
-full check runs. `.sdd/bin/sdd task done T-90.1` ticks a task when its test passes. -->
+- [ ] T-90.1 Template .sdd/core/verify.md; finish writes it when missing and updates features, FR-90.1, FR-90.2 (files: .sdd/core/verify.md, .sdd/core/prompts/finish.md, tests/t_prompts_tests.sh; test: SRC=$PWD SH=dash dash tests/t_prompts_tests.sh; size: S)
+- [ ] T-90.2 Verifier drives the app per specs/verify.md and saves evidence, FR-90.3 (files: .sdd/core/prompts/role-verifier.md, tests/t_prompts_tests.sh; test: SRC=$PWD SH=dash dash tests/t_prompts_tests.sh; size: S)
+- [ ] T-90.3 review prints the evidence folder and count, FR-90.4 (files: .sdd/core/cmd/review.sh, tests/t_verified.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: S)
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what
