@@ -40,6 +40,9 @@ if [ "$(gate_level verified "$ITYPE")" != off ]; then
 	echo "verify  ${vline:-Verified by: (missing)}"
 	! verified || echo "since   $(since_text)" # FR-85.2
 fi
+# FR-90.4: evidence the verifier saved.
+ev=$(find "$ST/evidence/$ID" -type f 2>/dev/null | wc -l | tr -d " ")
+[ "$ev" -eq 0 ] || echo "evidence  $ST/evidence/$ID/ ($ev files)"
 # FR-67.3: every waiver, however it was written.
 awk '/^## / { on = ($0 == "## Waived"); next } on && /^- T-/ { sub(/^- /, "waived  "); print }' "$IFILE"
 unnamed_note

@@ -18,6 +18,8 @@ or, only when none of these can run, `Verified by: none` and why (ship refuses i
 
 {{end}}
 {{if code}}
+If specs/verify.md is missing, write it from .sdd/core/verify.md out of what the repo shows, run Start, Ready and Stop once, and commit it. If this item adds or changes something a user reaches, update that feature's line there.
+
 You are done when the check passes and "## Built" is written.
 Write "## Built": what changed (file:line) and its test, deviations, follow-ups.
 {{end}}

@@ -110,6 +110,12 @@ wait "$spid" 2>/dev/null
 sdd hook stop </dev/null >/dev/null 2>&1
 assert_eq $? 2 "(a dead check pid blocks as before)"
 rm -f "$mark"
+# FR-90.4: review names the evidence folder and its file count; none, no line.
+assert_not_contains "$(sdd review)" "evidence "
+ev=$(git rev-parse --git-common-dir)/sdd/evidence/4
+mkdir -p "$ev" && echo a >"$ev/a.png" && echo b >"$ev/session.txt"
+assert_contains "$(sdd review)" "evidence  $ev/ (2 files)"
+rm -rf "$ev"
 # FR-84.1: sdd check itself writes the mark while its commands run, and removes it after.
 git config -f .sdd/config --replace-all check.run "cp '$mark' '$T/seen'"
 sdd check >/dev/null 2>&1
