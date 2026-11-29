@@ -4,6 +4,7 @@ type: feature
 title: A how-to-run note the verifier drives the real app with
 status: open
 created: 2026-11-28
+approved: 16c89f94b1ff56bbae392318c28445d197641219 2026-11-29 joexbayer
 ---
 # 90 A how-to-run note the verifier drives the real app with
 
