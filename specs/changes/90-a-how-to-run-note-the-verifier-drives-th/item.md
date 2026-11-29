@@ -68,8 +68,20 @@ DOD-90.1 On this repo, a finish writes specs/verify.md and the verifier saves ev
 - [x] T-90.3 review prints the evidence folder and count, FR-90.4 (files: .sdd/core/cmd/review.sh, tests/t_verified.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: S)
 
 ## Built
-<!-- Written by the agent at the end of the build, for the review: per requirement what
-changed (file:line) and which test proves it; deviations from the plan and why; follow-ups. -->
+- FR-90.1, FR-90.2: .sdd/core/verify.md (template: Start, Ready, Drive, Evidence, Stop, Features);
+  finish.md (in {{if code}}): "No specs/verify.md? Write it from .sdd/core/verify.md, run Start, Ready
+  and Stop once, commit it. Update the feature lines this item adds or changes." Test: t_prompts_tests.sh
+  (on the rendered build step).
+- FR-90.3: role-verifier.md step 2: drive the app per specs/verify.md, save evidence under
+  <git common dir>/sdd/evidence/<id>/, name the files. Test: t_prompts_tests.sh.
+- FR-90.4: review.sh prints `evidence  <dir>/ (<n> files)` when the folder has files. Test: t_verified.sh.
+- specs/verify.md for sdd itself, written at this finish (start, ready, stop run once).
+- Deviation: the build step's word ceiling went 830 → 860 for the finish text.
+- Verifier fixes: T-90.3 was unticked; the finish tests read finish.md, not the rendered step (now $out);
+  the text was shortened (ceiling 870 → 860); "1 file" for one file.
+- The verifier used specs/verify.md and saved 3 files of evidence; review lists them (DOD-90.1).
+- Security: none (prompt text, a template, review listing a local folder).
+- Verified by: claude-opus-5-5 at a94ac06: 4 of 4 FRs proven; T-90.3 unticked, FR-90.1/90.2 tests grep the source not the rendered step, finish text could be shorter, "(1 files)"
 
 ## Review (optional)
 <!-- What to change, one per line (the agent writes what the human asks). The agent works through them
