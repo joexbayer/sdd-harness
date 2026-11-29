@@ -65,7 +65,7 @@ DOD-90.1 On this repo, a finish writes specs/verify.md and the verifier saves ev
 ## Tasks (optional)
 - [x] T-90.1 Template .sdd/core/verify.md; finish writes it when missing and updates features, FR-90.1, FR-90.2 (files: .sdd/core/verify.md, .sdd/core/prompts/finish.md, tests/t_prompts_tests.sh; test: SRC=$PWD SH=dash dash tests/t_prompts_tests.sh; size: S)
 - [x] T-90.2 Verifier drives the app per specs/verify.md and saves evidence, FR-90.3 (files: .sdd/core/prompts/role-verifier.md, tests/t_prompts_tests.sh; test: SRC=$PWD SH=dash dash tests/t_prompts_tests.sh; size: S)
-- [ ] T-90.3 review prints the evidence folder and count, FR-90.4 (files: .sdd/core/cmd/review.sh, tests/t_verified.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: S)
+- [x] T-90.3 review prints the evidence folder and count, FR-90.4 (files: .sdd/core/cmd/review.sh, tests/t_verified.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: S)
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what
