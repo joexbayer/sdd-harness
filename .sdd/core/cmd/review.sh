@@ -42,7 +42,7 @@ if [ "$(gate_level verified "$ITYPE")" != off ]; then
 fi
 # FR-90.4: evidence the verifier saved.
 ev=$(find "$ST/evidence/$ID" -type f 2>/dev/null | wc -l | tr -d " ")
-[ "$ev" -eq 0 ] || echo "evidence  $ST/evidence/$ID/ ($ev files)"
+[ "$ev" -eq 0 ] || { [ "$ev" -eq 1 ] && echo "evidence  $ST/evidence/$ID/ (1 file)" || echo "evidence  $ST/evidence/$ID/ ($ev files)"; }
 # FR-67.3: every waiver, however it was written.
 awk '/^## / { on = ($0 == "## Waived"); next } on && /^- T-/ { sub(/^- /, "waived  "); print }' "$IFILE"
 unnamed_note

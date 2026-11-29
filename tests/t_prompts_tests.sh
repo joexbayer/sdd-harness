@@ -100,13 +100,12 @@ for p in 'Build exactly what the plan says, nothing more.' 'Pick what fits the p
 	assert_contains "$out" "$p"
 done
 w=$(printf '%s\n' "$out" | wc -w | tr -d ' ')
-[ "$w" -le 870 ] || fail "build step is $w words (ceiling 870; trim elsewhere, the sentences above stay)"
+[ "$w" -le 860 ] || fail "build step is $w words (ceiling 860; trim elsewhere, the sentences above stay)"
 
 # FR-90.1, FR-90.2: finish writes specs/verify.md from the template and keeps feature lines current.
-fin=$(cat "$SRC/.sdd/core/prompts/finish.md")
-assert_contains "$fin" 'If specs/verify.md is missing, write it from .sdd/core/verify.md'
-assert_contains "$fin" "run Start, Ready and Stop once"
-assert_contains "$fin" "update that feature's line"
+assert_contains "$out" 'No specs/verify.md? Write it from .sdd/core/verify.md'
+assert_contains "$out" "run Start, Ready and Stop once"
+assert_contains "$out" 'Update the feature lines this item adds or changes.'
 for h in Start Ready Drive Evidence Stop Features; do
 	assert_contains "$(cat "$SRC/.sdd/core/verify.md")" "## $h"
 done
