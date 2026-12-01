@@ -11,3 +11,5 @@
 	# mostly process starts) takes 105-145 s on the 12-CPU dev Mac while other sessions load it.
 	# The 60 s goal was not reached without dropping tests; see item 38's Built.
 	budget = 150
+[standards]
+	use = plain-writing
