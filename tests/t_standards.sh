@@ -118,9 +118,9 @@ assert_contains "$out" 'no "Standards:" line'
 awk '/^## Security$/ { print; print "Standards: none"; next } { print }' "$f" >"$T/f" && cp "$T/f" "$f"
 git commit -qam "docs: standards" >/dev/null 2>&1
 out=$(sdd approve 2>&1) || fail "approve with a Standards line failed: $out"
-git config -f .sdd/config standards.use "asvs-l1 asvs-l2 asvs-l3 masvs llm-top10"
+git config -f .sdd/config standards.use "asvs-l1 asvs-l2 asvs-l3 masvs llm-top10 plain-writing"
 git config -f .sdd/config --add check.run 'echo ok'
-for n in asvs-l1 asvs-l2 asvs-l3 masvs llm-top10; do
+for n in asvs-l1 asvs-l2 asvs-l3 masvs llm-top10 plain-writing; do
 	assert_contains "$(sed -n 2p "$SRC/.sdd/core/standards/$n.md")" 'status: advisory'
 done
 out=$(sdd check 2>&1) || fail "the built-in standards fail the lint: $out"

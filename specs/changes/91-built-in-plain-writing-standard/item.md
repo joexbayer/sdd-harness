@@ -16,10 +16,13 @@ verifier's step 4. Test: t_standards.sh lints it with the other built-ins.
 
 ## Security
 none: a text file of rules.
+Standards: plain-writing (this item writes it; its own text follows it)
 
 ## Built
-<!-- Written by the agent at the end of the build, for the review: per requirement what
-changed (file:line) and which test proves it; deviations from the plan and why; follow-ups. -->
+- .sdd/core/standards/plain-writing.md: status advisory, PW-1..PW-10, credited to pstack's unslop (MIT).
+- .sdd/config: `[standards] use = plain-writing` for this repo (the human chose it); review now prints the rules.
+- tests/t_standards.sh: plain-writing linted with the other built-ins; without the file the test fails.
+- Built by the orchestrator directly (one text file, two test words, one config line); no subagents.
 
 ## Review (optional)
 <!-- What to change, one per line (the agent writes what the human asks). The agent works through them
