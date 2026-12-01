@@ -8,14 +8,14 @@ created: 2026-12-01
 # 91 Built-in plain-writing standard
 
 ## What and why
-<!-- 1-3 lines: what changes (dependencies, config, CI, ...) and why now. No behaviour change. -->
+Add .sdd/core/standards/plain-writing.md (status: advisory): rules PW-1..PW-10 for prose an item
+writes (docs, prompts, item text, UI copy, comments), drawn from pstack's unslop skill (MIT). Teams turn
+it on with `[standards] use = plain-writing`; the verifier then checks the diff's prose against it.
+Why: "be brief, plain words" is only prose in AGENTS.md today; a standard puts it in review and the
+verifier's step 4. Test: t_standards.sh lints it with the other built-ins.
 
 ## Security
-<!-- Does this touch untrusted input, login or permissions, secrets or personal data, a new
-dependency, files/network/shell, or CI/agent config? If not: "none: <why>". Otherwise, per risk:
-what can go wrong → what we do (an FR with a test, a D line, or "accept: <why>").
-    e.g. uploads are untrusted → FR-91.4 rejects non-images and files over 5 MB
-With standards in [standards] use, add a line "Standards: <name> (<note>), …" or "Standards: none". -->
+none: a text file of rules.
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what
