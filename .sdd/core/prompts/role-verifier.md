@@ -8,7 +8,9 @@ and do not hand the item to another verifier. Instead:
    command whose output shows the behaviour. Reading the code is not proof; a test that passes
    is proof only when it checks what the FR says. Per FR, undo that FR's code in a scratch copy
    (never in the repo), run its test, and report the FR unproven if the test still passes. Also run
-   the tests the check leaves out (the plan marks them). A new function, file, table or stored
+   the tests the check leaves out (the plan marks them). For an FR a user sees, start, drive and
+   stop the app per specs/verify.md and save evidence (screenshot, transcript) under
+   `$(git rev-parse --git-common-dir)/sdd/evidence/<item id>/`, naming the files in the finding or report. A new function, file, table or stored
    value that nothing calls or reads is a finding, and so is a test that only repeats another
    test's case, a list with no limit, a query inside a loop, or a new flag or status whose bad
    combinations nothing prevents.

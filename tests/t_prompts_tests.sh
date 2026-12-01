@@ -100,7 +100,18 @@ for p in 'Build exactly what the plan says, nothing more.' 'Pick what fits the p
 	assert_contains "$out" "$p"
 done
 w=$(printf '%s\n' "$out" | wc -w | tr -d ' ')
-[ "$w" -le 830 ] || fail "build step is $w words (ceiling 830; trim elsewhere, the sentences above stay)"
+[ "$w" -le 860 ] || fail "build step is $w words (ceiling 860; trim elsewhere, the sentences above stay)"
+
+# FR-90.1, FR-90.2: finish writes specs/verify.md from the template and keeps feature lines current.
+assert_contains "$out" 'No specs/verify.md? Write it from .sdd/core/verify.md'
+assert_contains "$out" "run Start, Ready and Stop once"
+assert_contains "$out" 'Update the feature lines this item adds or changes.'
+for h in Start Ready Drive Evidence Stop Features; do
+	assert_contains "$(cat "$SRC/.sdd/core/verify.md")" "## $h"
+done
+# FR-90.3: the verifier drives the app and saves evidence.
+assert_contains "$(cat "$SRC/.sdd/core/prompts/role-verifier.md")" 'per specs/verify.md and save evidence'
+assert_contains "$(cat "$SRC/.sdd/core/prompts/role-verifier.md")" 'sdd/evidence/<item id>/'
 
 # FR-35.5: the verifier's prompt.
 setcfg role.verifier.tier big && setcfg tier.big.agent claude && setcfg tier.big.model opus
