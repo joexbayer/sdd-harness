@@ -2,8 +2,9 @@
 id: 91
 type: chore
 title: Built-in plain-writing standard
-status: open
+status: shipped
 created: 2026-12-01
+shipped: 2026-12-01
 ---
 # 91 Built-in plain-writing standard
 
