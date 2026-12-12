@@ -8,14 +8,22 @@ created: 2026-12-12
 # 92 One commit per task: test, code and tick together
 
 ## What and why
-<!-- 1-3 lines: what changes (dependencies, config, CI, ...) and why now. No behaviour change. -->
+One commit per task by default: its test, its code and its tick together. Item notes (a tick fix, Built
+lines) ride in the next commit instead of one of their own. Why: in untitled-realm, 821 of 1774 commits
+since Dec 1 (46%) were `docs(N)` paperwork, which makes more commits to rebase and noisier history.
+Test-first still holds: `task done` runs the test against HEAD plus only the test files (task.sh:139), so
+the test and code can sit uncommitted together.
+- build.md: "Commit as you go." becomes "Commit once per task: its test, code and tick together; item
+  notes ride in the next commit."
+- finish.md: Built, the Verified by line and verify.md go in one commit.
+- init.sh AGENTS block: one line, "One commit per task: test, code and tick together."
+- tests: t_prompts_tests.sh asserts the build and finish lines; t_init (or wherever the AGENTS block is
+  asserted) asserts the new line.
+Not in scope: sdd itself still makes its own approve and ship commits.
 
 ## Security
-<!-- Does this touch untrusted input, login or permissions, secrets or personal data, a new
-dependency, files/network/shell, or CI/agent config? If not: "none: <why>". Otherwise, per risk:
-what can go wrong → what we do (an FR with a test, a D line, or "accept: <why>").
-    e.g. uploads are untrusted → FR-92.4 rejects non-images and files over 5 MB
-With standards in [standards] use, add a line "Standards: <name> (<note>), …" or "Standards: none". -->
+none: wording in agent prompts and the AGENTS block; no code path, input or permission changes.
+Standards: plain-writing (the new lines follow it).
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what
