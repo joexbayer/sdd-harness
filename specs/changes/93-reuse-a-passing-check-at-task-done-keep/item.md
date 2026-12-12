@@ -54,8 +54,18 @@ DOD-93.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 - [x] T-93.4 run_check keeps the previous log, FR-93.3 (files: .sdd/core/lib/common.sh; test: SRC=$PWD SH=dash dash tests/t_check.sh; size: S)
 
 ## Built
-<!-- Written by the agent at the end of the build, for the review: per requirement what
-changed (file:line) and which test proves it; deviations from the plan and why; follow-ups. -->
+- FR-93.1, FR-93.2: .sdd/core/cmd/task.sh:190 ticks a task with no test via check_passed_here when a check
+  passed for this exact code ("the check already passed for this exact code"), else runs the check as
+  before. tests/t_task.sh: a new no-test task T-1.4 proves the check runs once, not twice (FR-93.1); a
+  staged change after a pass makes T-1.3 run it (FR-93.2). The task count moved from 3 to 4.
+- FR-93.3: .sdd/core/lib/common.sh:1352 run_check moves a non-empty log to <id>.prev.log first.
+  tests/t_check.sh: a failing then a passing check leaves the failure in 1.prev.log.
+- Security pass (lead, over the diff): no findings; reads sdd's own state files only.
+- Full check not run here: the machine runs it in ~55 min (Defender scans each process); the verifier
+  ran t_task and t_check under dash and sh. Full check before ship.
+- Follow-up (pre-existing nit): a developer's own check.run in user config is outside the fingerprint,
+  so changing it does not void an earlier pass (ship and review trust the same record).
+Verified by: claude-opus-5-5 at 08e4a64: 3 of 3 FRs proven; no findings (one pre-existing nit: user-config check.run is not in the fingerprint)
 
 ## Review (optional)
 <!-- What to change, one per line (the agent writes what the human asks). The agent works through them
