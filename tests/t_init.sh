@@ -28,6 +28,10 @@ assert_eq "$(git config -f .sdd/config --get-all check.run | grep -v '^gitleaks 
 assert_contains "$(cat AGENTS.md)" 'Keep this line.'
 assert_contains "$(cat AGENTS.md)" '.sdd/bin/sdd next'
 assert_contains "$(cat AGENTS.md)" 'give every ID its name'
+# Chore 96: risk, not size, decides; small bugs go to a capped follow-ups list.
+assert_contains "$(cat AGENTS.md)" 'Risk, not size, decides whether a change needs an item.'
+assert_contains "$(cat AGENTS.md)" '`specs/followups.md` (12 lines at most)'
+assert_not_contains "$(cat AGENTS.md)" 'under ~20 lines'
 assert_contains "$(cat AGENTS.md)" 'One commit per task: test, code and tick together.' # chore 92
 
 # Idempotent: a second run changes nothing.
