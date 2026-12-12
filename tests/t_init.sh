@@ -28,6 +28,7 @@ assert_eq "$(git config -f .sdd/config --get-all check.run | grep -v '^gitleaks 
 assert_contains "$(cat AGENTS.md)" 'Keep this line.'
 assert_contains "$(cat AGENTS.md)" '.sdd/bin/sdd next'
 assert_contains "$(cat AGENTS.md)" 'give every ID its name'
+assert_contains "$(cat AGENTS.md)" 'One commit per task: test, code and tick together.' # chore 92
 
 # Idempotent: a second run changes nothing.
 before=$(cat AGENTS.md .sdd/config)
