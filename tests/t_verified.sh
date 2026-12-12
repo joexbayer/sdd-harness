@@ -67,8 +67,8 @@ out=$(sdd ship 2>&1)
 assert_eq $? 1 "(strict, Verified by: none)"
 assert_contains "$out" 'not verified (gate verified)'
 # FR-22.3: a real verifier line passes, in strict too.
-built_with 'Verified by: claude-opus-5-5: 1 of 1 FRs proven; no findings'
-assert_contains "$(sdd review)" 'verify  Verified by: claude-opus-5-5: 1 of 1 FRs proven; no findings'
+built_with 'Verified by: claude-opus-5-5: 0 of 0 FRs proven; no findings'
+assert_contains "$(sdd review)" 'verify  Verified by: claude-opus-5-5: 0 of 0 FRs proven; no findings'
 out=$(sdd ship 2>&1) || fail "strict ship with a verifier line failed: $out"
 assert_not_contains "$out" 'not verified'
 
