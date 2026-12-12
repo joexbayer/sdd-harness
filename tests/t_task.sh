@@ -114,6 +114,7 @@ assert_eq "$(wc -l <"$T/runs" | tr -d ' ')" 1 "(check ran once)"
 out=$(sdd task 'done' T-1.4 2>&1) || fail "T-1.4 failed: $out"
 assert_contains "$out" '✓ T-1.4 done (the check already passed for this exact code)'
 assert_eq "$(wc -l <"$T/runs" | tr -d ' ')" 1 "(check did not run again)"
+setcfg --unset check.run "^echo x >>"
 git commit -qam "docs(1): T-1.4 more docs"
 out=$(sdd ship 2>&1) || fail "ship failed: $out"
 assert_contains "$out" 'shipped 1 into main'

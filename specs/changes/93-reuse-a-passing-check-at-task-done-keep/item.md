@@ -49,7 +49,7 @@ DOD-93.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 
 ## Tasks (optional)
 - [x] T-93.1 Tests for FR-93.1 and FR-93.2, FR-93.1 FR-93.2 (files: tests/t_task.sh; test: SRC=$PWD SH=dash dash tests/t_task.sh; size: S; expect: fail)
-- [ ] T-93.2 task done reuses a passing check, FR-93.1 FR-93.2 (files: .sdd/core/cmd/task.sh; test: SRC=$PWD SH=dash dash tests/t_task.sh; size: S)
+- [x] T-93.2 task done reuses a passing check, FR-93.1 FR-93.2 (files: .sdd/core/cmd/task.sh; test: SRC=$PWD SH=dash dash tests/t_task.sh; size: S)
 - [ ] T-93.3 Test for FR-93.3, FR-93.3 (files: tests/t_check.sh; test: SRC=$PWD SH=dash dash tests/t_check.sh; size: S; expect: fail)
 - [ ] T-93.4 run_check keeps the previous log, FR-93.3 (files: .sdd/core/lib/common.sh; test: SRC=$PWD SH=dash dash tests/t_check.sh; size: S)
 
