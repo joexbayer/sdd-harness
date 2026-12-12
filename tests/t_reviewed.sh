@@ -6,7 +6,7 @@ new_repo
 
 # built: "## Built" written, with a verifier line (strict asks for one too, FR-22.3).
 built() {
-	awk '$0 == "## Built" { print; print "Filled in by the test (built)."; print "Verified by: m: 1 of 1 FRs proven; no findings"; next } { print }' "$ITEM" >"$T/i" && cp "$T/i" "$ITEM"
+	awk '$0 == "## Built" { print; print "Filled in by the test (built)."; print "Verified by: m: 0 of 0 FRs proven; no findings"; next } { print }' "$ITEM" >"$T/i" && cp "$T/i" "$ITEM"
 	git commit -qam "docs: built"
 }
 

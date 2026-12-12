@@ -221,12 +221,6 @@ out=$(sdd ship 2>&1)
 assert_eq $? 1 "(strict, no line)"
 assert_contains "$out" 'not verified (gate verified)'
 assert_not_contains "$out" '(gate proven)'
-# FR-94.4: the verified gate off: proven stays out too.
-setcfg type.fix.verified off
-sdd review >/dev/null 2>&1
-out=$(sdd ship 2>&1)
-assert_not_contains "$out" '(gate proven)'
-setcfg --unset type.fix.verified
 # FR-94.4: a count that matches the plan passes.
 built_with 'Verified by: opus at abc1234: 3 of 3 FRs proven; no findings'
 sdd review >/dev/null 2>&1
@@ -245,4 +239,15 @@ setcfg sdd.profile lite
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1) || fail "lite must still ship: $out"
 assert_contains "$out" 'warning: item 1: the verifier proved 1 of 2 FRs (gate proven)'
+
+# FR-94.4: the verified gate off: proven stays out too, whatever the line says.
+new_repo proven_off
+planned_item fix "Proof off" tasks
+done_tasks
+echo proof >proof.txt && git add proof.txt && git commit -qm "fix(1): proof"
+built_with 'Verified by: opus: looks fine'
+setcfg type.fix.verified off
+sdd review >/dev/null 2>&1
+out=$(sdd ship 2>&1) || fail "ship with the verified gate off failed: $out"
+assert_not_contains "$out" '(gate proven)'
 exit 0
