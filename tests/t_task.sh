@@ -17,7 +17,8 @@ awk '/^## What changes$/ { print; print "FR-1.1 WHEN a page is asked for THE SYS
 /^## Tasks \(optional\)$/ { print
 	print "- [ ] T-1.1 Page test first, FR-1.1 (files: t1.sh; test: sh t1.sh; expect: fail)"
 	print "- [ ] T-1.2 Page the orders query, FR-1.1 (files: q.sh; test: sh t1.sh && echo ran >ran.txt)"
-	print "- [ ] T-1.3 Docs (files: README.md)"; print ""; next } { print }' "$f" >"$T/f" && cp "$T/f" "$f"
+	print "- [ ] T-1.3 Docs (files: README.md)"
+	print "- [ ] T-1.4 More docs (files: README.md)"; print ""; next } { print }' "$f" >"$T/f" && cp "$T/f" "$f"
 git commit -qam "docs(1): plan with tasks"
 
 # FR-15.1, FR-15.6: sdd task lists each task with its test and whether a commit names it.
@@ -37,7 +38,7 @@ sdd task 'done' T-9.9 >/dev/null 2>&1
 assert_eq $? 1 "(unknown task)"
 
 # FR-15.5: the phase names the current task; next shows it first, with the FR and its example.
-assert_contains "$(sdd status)" 'task T-1.1 of 3: Page test first'
+assert_contains "$(sdd status)" 'task T-1.1 of 4: Page test first'
 out=$(sdd next)
 assert_contains "$out" 'Current task: T-1.1 Page test first'
 assert_contains "$out" 'FR-1.1 WHEN a page is asked for THE SYSTEM SHALL return 20 orders.'
@@ -78,7 +79,7 @@ assert_file ran.txt
 rm ran.txt
 sdd task 'done' T-1.2 >/dev/null 2>&1
 assert_eq $? 1 "(already ticked)"
-assert_contains "$(sdd status)" 'task T-1.3 of 3: Docs'
+assert_contains "$(sdd status)" 'task T-1.3 of 4: Docs'
 
 # FR-15.7: a tick no commit names is refused at ship, in lite too.
 fill "$f" built && git add -A && git commit -qm "docs(1): built"
@@ -97,10 +98,23 @@ assert_not_contains "$(sdd task)" "$(git rev-parse --short HEAD)$(git rev-parse 
 setcfg sdd.profile standard
 out=$(sdd ship 2>&1)
 assert_eq $? 1 "(open task in standard)"
-assert_contains "$out" 'tasks not done: T-1.3'
+assert_contains "$out" 'tasks not done: T-1.3, T-1.4'
+# FR-93.2: the code changed since the last passing check, so the check runs.
+sdd check >/dev/null 2>&1 || fail "check failed"
+echo changed >docs.txt
+git add docs.txt
 out=$(sdd task 'done' T-1.3 2>&1) || fail "T-1.3 failed: $out"
 assert_contains "$out" '✓ T-1.3 done (the check passed)'
 git commit -qam "docs(1): T-1.3 docs"
+# FR-93.1: a check just passed for this exact code (the tick aside), so it does not run again.
+sdd check >/dev/null 2>&1 || fail "check failed"
+setcfg --add check.run "echo x >>$T/runs"
+sdd check >/dev/null 2>&1 || fail "check failed"
+assert_eq "$(wc -l <"$T/runs" | tr -d ' ')" 1 "(check ran once)"
+out=$(sdd task 'done' T-1.4 2>&1) || fail "T-1.4 failed: $out"
+assert_contains "$out" '✓ T-1.4 done (the check already passed for this exact code)'
+assert_eq "$(wc -l <"$T/runs" | tr -d ' ')" 1 "(check did not run again)"
+git commit -qam "docs(1): T-1.4 more docs"
 out=$(sdd ship 2>&1) || fail "ship failed: $out"
 assert_contains "$out" 'shipped 1 into main'
 
