@@ -1348,6 +1348,8 @@ run_check() {
 	[ -z "$_bad" ] || die "refusing a check that hides failures: $_bad"
 	_fp=$(fingerprint)
 	CHECK_LOG="$ST/checks/${1:-none}.log"
+	# FR-93.3: keep the last run's log, so a later run does not wipe the failure being fixed
+	[ ! -s "$CHECK_LOG" ] || mv -f "$CHECK_LOG" "$ST/checks/${1:-none}.prev.log"
 	: >"$CHECK_LOG"
 	echo $$ >"$ST/checks/${1:-none}.running" # FR-84.1: the stop hook reads it
 	_rc=0
