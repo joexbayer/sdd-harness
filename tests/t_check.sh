@@ -26,4 +26,12 @@ assert_contains "$out" "\$ echo shellwarn; exit 1"
 assert_contains "$out" shellwarn
 assert_contains "$out" '[exit 1]'
 assert_not_contains "$out" pass50
+# FR-93.3: a second check keeps the first run's log as <id>.prev.log.
+setcfg --replace-all check.run 'echo firstrun; exit 1'
+sdd check >/dev/null 2>&1 && fail "check should fail"
+setcfg --replace-all check.run 'echo secondrun'
+sdd check >/dev/null 2>&1 || fail "check should pass"
+checks=$(git rev-parse --git-path sdd/checks)
+assert_contains "$(cat "$checks/1.prev.log")" firstrun
+assert_not_contains "$(cat "$checks/1.log")" firstrun
 echo ok
