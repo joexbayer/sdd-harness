@@ -38,7 +38,7 @@ Standards: plain-writing (the new lines follow it).
   now installs them.
 - Check: shell tests all pass under sh and dash. The server test "serve picks up a push within the
   interval" fails here and alone: rebuild rounds take 1.7-9.5 s on this machine (Microsoft Defender
-  scanning every process, load 9-11). Not touched by this item; rerun when the machine is quiet.
+  scanning every process, load 9-11). It fails on main the same way (68 pass, 1 fail); rerun when quiet.
 - Built by the lead directly (text only), no builder; no verifier (chore: no verified gate).
 
 ## Review (optional)
