@@ -26,8 +26,20 @@ none: wording in agent prompts and the AGENTS block; no code path, input or perm
 Standards: plain-writing (the new lines follow it).
 
 ## Built
-<!-- Written by the agent at the end of the build, for the review: per requirement what
-changed (file:line) and which test proves it; deviations from the plan and why; follow-ups. -->
+- .sdd/core/prompts/build.md:61: "Commit as you go." → "Commit once per task: its test, code and tick together;
+  notes ride in the next commit." To stay under the 860-word ceiling, five lines were shortened without
+  changing their rule (dependency, FR test, query, two comment lines); the six protected sentences stay.
+- .sdd/core/prompts/finish.md: "Commit "## Built", the Verified by line and specs/verify.md in one commit."
+- .sdd/core/cmd/init.sh:174 and this repo's AGENTS.md: "- One commit per task: test, code and tick together."
+- Tests: t_prompts_tests.sh asserts both prompt lines and that "Commit as you go" is gone; t_init.sh
+  asserts the AGENTS line. Both pass under dash.
+- Deviation: .sdd/config gets `[worktree] setup = cd server && npm ci`. The first check failed because the
+  new worktree had no server/node_modules (the third time this session); sdd's worktree.setup (FR-66.1)
+  now installs them.
+- Check: shell tests all pass under sh and dash. The server test "serve picks up a push within the
+  interval" fails here and alone: rebuild rounds take 1.7-9.5 s on this machine (Microsoft Defender
+  scanning every process, load 9-11). Not touched by this item; rerun when the machine is quiet.
+- Built by the lead directly (text only), no builder; no verifier (chore: no verified gate).
 
 ## Review (optional)
 <!-- What to change, one per line (the agent writes what the human asks). The agent works through them
