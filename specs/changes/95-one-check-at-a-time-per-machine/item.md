@@ -68,8 +68,21 @@ DOD-95.2 Two `sdd check` runs started together in two worktrees run one after th
 - [x] T-95.2 check_lock and check_unlock in run_check; tests/lib.sh's own SDD_LOCK, FR-95.1 FR-95.2 FR-95.3 FR-95.4 (files: .sdd/core/lib/common.sh, tests/lib.sh; test: SRC=$PWD SH=dash dash tests/t_check_lock.sh; size: M)
 
 ## Built
-<!-- Written by the agent at the end of the build, for the review: per requirement what
-changed (file:line) and which test proves it; deviations from the plan and why; follow-ups. -->
+- FR-95.1 to FR-95.4: .sdd/core/lib/common.sh check_lock (~1330) and check_unlock (~1370), called in run_check
+  after the .running line and right after CHECK_SECS, so the wait is not timed. Lock dir
+  ${SDD_LOCK:-/tmp/sdd-check-<uid>.lock}, owner "<pid> <pwd> since <HH:MM>", a 60 s heartbeat, stale only when
+  the owner is gone and the file is 5+ minutes old, INT/TERM/HUP free it and exit 130, SDD_LOCK_HELD skips a
+  nested check. A missing lock folder is refused with a message (round-1 finding).
+- tests/t_check_lock.sh proves each FR (wait and say once per holder; fresh lock with a dead owner waits,
+  aged one is removed; freed after pass, fail and TERM; nested check runs). tests/lib.sh gives each test
+  file its own SDD_LOCK.
+- DOD-95.2: the verifier ran two real checks (`sleep 8`) on one lock: B waited, then ran after A; kill -9
+  on A left B waiting until the lock was aged, then it ran.
+- Security pass (lead): the lock is per user in /tmp; no input from others is run or trusted.
+- Full check not run yet (machine ~55 min per check). Builder: Sonnet; verifier: Opus, two rounds.
+- Follow-ups (nits): a missing-folder regression shows only as a test hang (tests/run.sh has no
+  timeout); a bare relative SDD_LOCK with no "/" is refused; the heartbeat has no test (needs 60+ s).
+Verified by: claude-opus-5-5 at 010199a: 4 of 4 FRs proven; nits: the missing-folder regression shows only as a hang, and a bare relative SDD_LOCK is refused
 
 ## Review (optional)
 <!-- What to change, one per line (the agent writes what the human asks). The agent works through them
