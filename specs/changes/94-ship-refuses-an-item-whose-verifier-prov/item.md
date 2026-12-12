@@ -58,7 +58,7 @@ Standards: plain-writing (messages)
 DOD-94.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 
 ## Tasks (optional)
-- [ ] T-94.1 Tests for the proven gate, FR-94.1 FR-94.2 FR-94.3 FR-94.4 (files: tests/t_verified.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: M; expect: fail)
+- [x] T-94.1 Tests for the proven gate, FR-94.1 FR-94.2 FR-94.3 FR-94.4 (files: tests/t_verified.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: M; expect: fail)
 - [ ] T-94.2 proven_problem, the gate in ship and config, FR-94.1 FR-94.2 FR-94.3 FR-94.4 (files: .sdd/core/lib/common.sh, .sdd/core/cmd/ship.sh, .sdd/core/config; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: M)
 
 ## Built

@@ -187,4 +187,62 @@ built_with 'Verified by: none: no subagent'
 sdd check >/dev/null 2>&1 || fail "check failed"
 out=$(sdd ship 2>&1) || fail "lite must still ship: $out"
 assert_contains "$out" '(0 of 1 shipped items were not verified)'
+
+# FR-94.1, FR-94.2, FR-94.3, FR-94.4: the proven gate. A plan with 3 FRs, then each verifier line.
+new_repo proven
+planned_item fix "Proof" tasks
+awk '{ print } $0 == "## Expected behaviour" { print "FR-1.1 one"; print "FR-1.2 two"; print "FR-1.3 three" }' "$ITEM" >"$T/p" && cp "$T/p" "$ITEM"
+git commit -qam "docs: three FRs" && sdd approve >/dev/null 2>&1 || fail "re-approve failed"
+done_tasks
+echo proof >proof.txt && git add proof.txt && git commit -qm "fix(1): proof"
+built_with 'Verified by: opus at abc1234: 2 of 3 FRs proven; one gap'
+setcfg sdd.profile strict
+# FR-94.1: n < m is refused in strict, naming the counts and the gate.
+sdd review >/dev/null 2>&1
+out=$(sdd ship 2>&1)
+assert_eq $? 1 "(strict, 2 of 3)"
+assert_contains "$out" 'item 1: the verifier proved 2 of 3 FRs (gate proven): prove the rest, or move what no test can prove from an FR to "Done when"'
+# FR-94.2: m differs from the plan's FR count.
+built_with 'Verified by: opus at abc1234: 2 of 2 FRs proven; no findings'
+sdd review >/dev/null 2>&1
+out=$(sdd ship 2>&1)
+assert_eq $? 1 "(strict, 2 of 2, plan has 3)"
+assert_contains "$out" 'the verifier counted 2 FRs, the plan has 3 (gate proven)'
+# FR-94.3: no count.
+built_with 'Verified by: opus: looks fine'
+sdd review >/dev/null 2>&1
+out=$(sdd ship 2>&1)
+assert_eq $? 1 "(strict, no count)"
+assert_contains "$out" '"Verified by:" gives no "<n> of <m>" count (gate proven)'
+# FR-94.4: no Verified by line: only the verified gate speaks.
+built_with ''
+sdd review >/dev/null 2>&1
+out=$(sdd ship 2>&1)
+assert_eq $? 1 "(strict, no line)"
+assert_contains "$out" 'not verified (gate verified)'
+assert_not_contains "$out" '(gate proven)'
+# FR-94.4: the verified gate off: proven stays out too.
+setcfg type.fix.verified off
+sdd review >/dev/null 2>&1
+out=$(sdd ship 2>&1)
+assert_not_contains "$out" '(gate proven)'
+setcfg --unset type.fix.verified
+# FR-94.4: a count that matches the plan passes.
+built_with 'Verified by: opus at abc1234: 3 of 3 FRs proven; no findings'
+sdd review >/dev/null 2>&1
+out=$(sdd ship 2>&1) || fail "strict ship with 3 of 3 failed: $out"
+assert_not_contains "$out" '(gate proven)'
+
+# FR-94.1: lite only warns, and the item ships.
+new_repo proven_lite
+planned_item fix "Proof lite" tasks
+awk '{ print } $0 == "## Expected behaviour" { print "FR-1.1 one"; print "FR-1.2 two" }' "$ITEM" >"$T/p" && cp "$T/p" "$ITEM"
+git commit -qam "docs: two FRs" && sdd approve >/dev/null 2>&1 || fail "re-approve failed"
+done_tasks
+echo proof >proof.txt && git add proof.txt && git commit -qm "fix(1): proof"
+built_with 'Verified by: opus at abc1234: 1 of 2 FRs proven; one gap'
+setcfg sdd.profile lite
+sdd review >/dev/null 2>&1
+out=$(sdd ship 2>&1) || fail "lite must still ship: $out"
+assert_contains "$out" 'warning: item 1: the verifier proved 1 of 2 FRs (gate proven)'
 exit 0
