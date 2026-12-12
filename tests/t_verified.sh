@@ -43,6 +43,9 @@ grep -qx 'model: opus' "$a" || fail "verifier subagent has no model: opus"
 assert_contains "$(cat "$a")" 'You are the verifier for this item: you check the build against its requirements'
 assert_contains "$(cat "$a")" 'Never edit code, tests or the item file, and never commit.'
 assert_contains "$(cat "$a")" 'Verified by: <your model> at <git rev-parse --short HEAD>: <n> of <m> FRs proven'
+# FR-94.2: both prompts say what m is, so an honest verifier is not refused.
+assert_contains "$(cat "$a")" "m is the plan's FR count, 0 when it has none"
+assert_contains "$(sdd next)" "(m: the plan's FRs, 0 if none)"
 # FR-22.2: sdd run verifier gives the agent the same role prompt after the item's step.
 out=$(sdd run verifier 1 2>&1) || fail "run verifier failed: $out"
 p=$(cat "$STUB/claude.prompt")
@@ -201,19 +204,25 @@ setcfg sdd.profile strict
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1)
 assert_eq $? 1 "(strict, 2 of 3)"
-assert_contains "$out" 'item 1: the verifier proved 2 of 3 FRs (gate proven): prove the rest, or move what no test can prove from an FR to "Done when"'
+assert_contains "$out" 'item 1 (gate proven): the verifier proved 2 of 3 FRs; prove the rest, or move what no test can prove from an FR to "Done when"'
+# FR-94.1: standard blocks too.
+setcfg sdd.profile standard
+out=$(sdd ship 2>&1)
+assert_eq $? 1 "(standard, 2 of 3)"
+assert_contains "$out" 'the verifier proved 2 of 3 FRs'
+setcfg sdd.profile strict
 # FR-94.2: m differs from the plan's FR count.
 built_with 'Verified by: opus at abc1234: 2 of 2 FRs proven; no findings'
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1)
 assert_eq $? 1 "(strict, 2 of 2, plan has 3)"
-assert_contains "$out" 'the verifier counted 2 FRs, the plan has 3 (gate proven)'
+assert_contains "$out" '(gate proven): the verifier counted 2 FRs, the plan has 3; ask it to count every FR in the plan'
 # FR-94.3: no count.
 built_with 'Verified by: opus: looks fine'
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1)
 assert_eq $? 1 "(strict, no count)"
-assert_contains "$out" '"Verified by:" gives no "<n> of <m>" count (gate proven)'
+assert_contains "$out" '(gate proven): "Verified by:" gives no "<n> of <m>" count; ask the verifier for one (0 of 0 when the plan has no FRs)'
 # FR-94.4: no Verified by line: only the verified gate speaks.
 built_with ''
 sdd review >/dev/null 2>&1
@@ -238,7 +247,7 @@ built_with 'Verified by: opus at abc1234: 1 of 2 FRs proven; one gap'
 setcfg sdd.profile lite
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1) || fail "lite must still ship: $out"
-assert_contains "$out" 'warning: item 1: the verifier proved 1 of 2 FRs (gate proven)'
+assert_contains "$out" 'warning: item 1 (gate proven): the verifier proved 1 of 2 FRs'
 
 # FR-94.4: the verified gate off: proven stays out too, whatever the line says.
 new_repo proven_off

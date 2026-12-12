@@ -83,6 +83,7 @@
 	check = block
 	built = block
 	verified = block
+	proven = block
 	reviewed = block
 	tasks = off
 	code = no

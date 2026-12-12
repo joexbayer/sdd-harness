@@ -153,7 +153,7 @@ item_gates() {
 	# FR-94.1 to FR-94.3: the verifier proved every FR the plan has (the verified gate owns a missing line).
 	if [ "$(gate_level proven "$ITYPE")" != off ] && [ "$(gate_level verified "$ITYPE")" != off ] && verified; then
 		_pp=$(proven_problem)
-		[ -z "$_pp" ] || gate proven "item $ID: $_pp (gate proven): prove the rest, or move what no test can prove from an FR to \"Done when\""
+		[ -z "$_pp" ] || gate proven "item $ID (gate proven): $_pp"
 	fi
 	# FR-85.3: stale verification warns, never blocks.
 	if [ "$(gate_level verified "$ITYPE")" != off ] && verified && [ "$(verified_since | cut -c1-2)" != ok ]; then
