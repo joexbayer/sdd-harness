@@ -1331,6 +1331,7 @@ check_lock() {
 	_l=${SDD_LOCK:-/tmp/sdd-check-$(id -u).lock}
 	[ "${SDD_LOCK_HELD:-}" != "$_l" ] || return 0
 	_said=
+	[ -d "${_l%/*}" ] || die "cannot make the check lock $_l: no folder ${_l%/*} (set SDD_LOCK)"
 	until mkdir "$_l" 2>/dev/null; do
 		_o=$(cat "$_l/owner" 2>/dev/null) || _o=
 		_p=${_o%% *}
