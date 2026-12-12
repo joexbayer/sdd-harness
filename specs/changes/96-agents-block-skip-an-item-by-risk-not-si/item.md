@@ -22,8 +22,15 @@ specs/design.md; t_init.sh asserts the block.
 Standards: plain-writing
 
 ## Built
-<!-- Written by the agent at the end of the build, for the review: per requirement what
-changed (file:line) and which test proves it; deviations from the plan and why; follow-ups. -->
+- .sdd/core/cmd/init.sh AGENTS block and this repo's AGENTS.md: "Small changes (under ~20 lines, no behaviour
+  change) need no item" is replaced by two lines: risk, not size, decides (chore, docs or a small fix with a
+  known cause, its failing test first: no item; login, permissions, money, personal data, stored formats,
+  public interfaces: always an item), and small bugs and flakes go in specs/followups.md (12 lines at most;
+  an item in that area takes 1-3 as tasks).
+- The same rule in .sdd/core/prompts/none.md, .sdd/core/agents/skills/new.md and specs/design.md section 5.
+- tests/t_init.sh asserts both lines and that "under ~20 lines" is gone; passes under dash.
+- The 12-line cap is a written rule only; sdd does not count the lines.
+- Built by the lead directly (text only); no verifier (chore: no verified gate).
 
 ## Review (optional)
 <!-- What to change, one per line (the agent writes what the human asks). The agent works through them
