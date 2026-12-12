@@ -106,8 +106,11 @@ contracts keep the bare hash). The base branch's copy is the truth: one `git ls-
 specs/contracts/` per command, only for items with contracts, and a changed id or list puts the
 item back in planning naming the contract (reason code `contract`); such rows are not cached.
 
-Types live in config, so a team can add `migration` or `security-fix`. Changes under about
-20 lines with no behaviour change need no item. A plain `chore:` commit is enough.
+Types live in config, so a team can add `migration` or `security-fix`. Risk, not size, decides
+whether a change needs an item: a chore, docs, or a small fix with a known cause needs none (a plain
+`chore:` or `fix:` commit, the fix with its failing test first), unless it touches login,
+permissions, money, personal data, stored formats or a public interface. Small bugs and flakes go
+in `specs/followups.md` (12 lines at most); an item in that area takes 1-3 of them as tasks.
 
 ## 6. Lifecycle and gates
 

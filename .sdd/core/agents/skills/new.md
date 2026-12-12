@@ -10,7 +10,9 @@ description: Start a change with {{name}} before any code is written. Use when t
    (change a constitution rule), contract (change an interface items build against), roadmap
    (a system in several items). Propose it with a short title in one line and wait for a yes, e.g.
    `That's a feature: "Pagination for the orders page". Start it?`
-   If the request is unclear, ask what they want first. Under ~20 lines with no behaviour
-   change needs no item: say so, and just commit it as `chore: …`.
+   If the request is unclear, ask what they want first. A chore, docs, or a small fix with a known
+   cause needs no item unless it touches login, permissions, money, personal data, stored formats
+   or a public interface: say so, and commit it as `chore: …` or `fix: …` (a fix: its failing
+   test first).
 3. Run `{{cmd}} new <type> "<short title>"`, then plan it with the user: use the
    {{name}}-plan skill now (it runs `{{cmd}} next` and says how to ask and record decisions).

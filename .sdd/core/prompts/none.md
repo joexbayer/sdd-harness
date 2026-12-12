@@ -16,5 +16,7 @@ To start a change, pick the type that fits and run: {{cmd}} new <type> "short ti
   roadmap   a system in several items: plan their order once, then open each with
             {{cmd}} new --from R-<id>.<n> (the plan ships with the first)
 
-Changes under ~20 lines with no behaviour change need no item: commit them as `chore: ...`.
+A chore, docs, or a small fix with a known cause needs no item (a fix: its failing test first),
+unless it touches login, permissions, money, personal data, stored formats or a public interface.
+Commit it as `chore: ...` or `fix: ...`. Small bugs and flakes go in specs/followups.md (12 lines at most).
 Open items on other branches: {{cmd}} status
