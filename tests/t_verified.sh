@@ -205,6 +205,14 @@ sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1)
 assert_eq $? 1 "(strict, 2 of 3)"
 assert_contains "$out" 'item 1 (gate proven): the verifier proved 2 of 3 FRs; prove the rest, or move what no test can prove from an FR to "Done when"'
+# FR-94.1: more proven than counted is refused too.
+built_with 'Verified by: opus at abc1234: 4 of 3 FRs proven; no findings'
+sdd review >/dev/null 2>&1
+out=$(sdd ship 2>&1)
+assert_eq $? 1 "(strict, 4 of 3)"
+assert_contains "$out" 'the verifier proved 4 of 3 FRs'
+built_with 'Verified by: opus at abc1234: 2 of 3 FRs proven; one gap'
+sdd review >/dev/null 2>&1
 # FR-94.1: standard blocks too.
 setcfg sdd.profile standard
 out=$(sdd ship 2>&1)

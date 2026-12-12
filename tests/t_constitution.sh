@@ -74,7 +74,7 @@ git switch -q main
 
 # vline <item file>: a verifier's line under "## Built".
 vline() {
-	awk '/^## Review/ { print "Verified by: test: 1 of 1 FRs proven; no findings" } { print }' "$1" >"$T/v" && cp "$T/v" "$1"
+	awk '/^## Review/ { print "Verified by: test: 0 of 0 FRs proven; no findings" } { print }' "$1" >"$T/v" && cp "$T/v" "$1"
 }
 
 # FR-3.7: an amendment may change it, lands no code, and every gate blocks even in lite.
