@@ -4,6 +4,7 @@ type: feature
 title: Ship refuses an item whose verifier proved fewer FRs than the plan has
 status: open
 created: 2026-12-12
+approved: 68e12a72fcd6ed1db560a8a2cfe0850649cb9c52 2026-12-12 joexbayer
 ---
 # 94 Ship refuses an item whose verifier proved fewer FRs than the plan has
 
