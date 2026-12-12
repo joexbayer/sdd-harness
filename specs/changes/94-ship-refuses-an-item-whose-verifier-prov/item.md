@@ -62,8 +62,26 @@ DOD-94.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 - [x] T-94.2 proven_problem, the gate in ship and config, FR-94.1 FR-94.2 FR-94.3 FR-94.4 (files: .sdd/core/lib/common.sh, .sdd/core/cmd/ship.sh, .sdd/core/config; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: M)
 
 ## Built
-<!-- Written by the agent at the end of the build, for the review: per requirement what
-changed (file:line) and which test proves it; deviations from the plan and why; follow-ups. -->
+- FR-94.1 to FR-94.3: .sdd/core/lib/common.sh proven_problem (~506) reads the first "<n> of <m>" after the
+  model part of "Verified by:" and prints one problem with its own hint: no count, n != m, or m not the
+  plan's FR count (plan_frs). .sdd/core/cmd/ship.sh:153 applies it as gate `proven`:
+  "item N (gate proven): <problem>; <hint>".
+- FR-94.4: the gate runs only when the verified gate is on and a Verified by line exists.
+- .sdd/core/config: `proven` in [sdd] gates; lite warn, standard and strict block; amendments block
+  (their "every gate blocks" rule).
+- role-verifier.md and finish.md now say m is the plan's FR count, 0 when it has none, so an honest
+  verifier on a no-FR item writes "0 of 0" (round-1 finding).
+- tests/t_verified.sh: strict refuses 2 of 3, 4 of 3, 2 of 2 against 3 FRs, and no count; standard refuses
+  2 of 3; lite warns and ships; no line leaves it to the verified gate; 3 of 3 ships; gate verified off
+  leaves proven out; both prompts state m. t_reviewed.sh and t_constitution.sh lines changed from
+  "1 of 1" to "0 of 0" (their plans have no FRs).
+- Deviation: the gate message puts "(gate proven)" before the problem, and each case has its own hint (the
+  plan's example had one hint for all). Build step stays under its 860-word ceiling.
+- Security pass (lead): reads the branch's own item file; no findings.
+- Full check not run yet (machine ~55 min per check). Builder: Sonnet; verifier: Opus, two rounds; the
+  round-2 must-fix (t_constitution's amendment refused) and the n > m nit are fixed after 34313f1.
+- Accepted nits: a 20-digit count, or "(round 2 of 2)" inside the model part, is misread.
+Verified by: claude-opus-5-5 at 34313f1: 4 of 4 FRs proven; must-fix: t_constitution amendment ships refused ("1 of 1", plan has 0 FRs); nit: n>m untested
 
 ## Review (optional)
 <!-- What to change, one per line (the agent writes what the human asks). The agent works through them
