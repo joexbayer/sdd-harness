@@ -1325,6 +1325,51 @@ run_log() {
 # masked: the input lines that hide a failure ("cmd || true", "|| :", "|| exit 0").
 masked() { grep -E '\|\|[[:space:]]*(true|:|exit[[:space:]]+0)([[:space:];]|$)'; }
 
+# check_lock: one check at a time per machine (FR-95.1 to FR-95.4). The lock is a directory (mkdir
+# is atomic) holding an owner file "<pid> <pwd> since <HH:MM>" that a heartbeat touches while we live.
+check_lock() {
+	_l=${SDD_LOCK:-/tmp/sdd-check-$(id -u).lock}
+	[ "${SDD_LOCK_HELD:-}" != "$_l" ] || return 0
+	_said=
+	until mkdir "$_l" 2>/dev/null; do
+		_o=$(cat "$_l/owner" 2>/dev/null) || _o=
+		_p=${_o%% *}
+		if [ -n "$_p" ] && ! kill -0 "$_p" 2>/dev/null && [ -n "$(find "$_l/owner" -prune -mmin +5 2>/dev/null)" ]; then
+			printf '%s: removing the stale lock of %s\n' "$NAME" "$_p" >&2
+			rm -rf "$_l"
+			continue
+		fi
+		if [ "$_said" != "$_o" ]; then
+			_r=${_o#* }
+			printf '%s: waiting for the check of %s in %s (since %s)\n' "$NAME" "$_p" "${_r% since *}" "${_r##* since }" >&2
+			_said=$_o
+		fi
+		sleep 2
+	done
+	printf '%s %s since %s\n' "$$" "$PWD" "$(date +%H:%M)" >"$_l/owner"
+	trap 'check_unlock; exit 130' INT TERM HUP
+	SDD_LOCK_HELD=$_l
+	export SDD_LOCK_HELD
+	(
+		trap - EXIT
+		# $$ stays the sdd process inside a subshell
+		while kill -0 "$$" 2>/dev/null; do
+			_o=$(cat "$_l/owner" 2>/dev/null) || exit 0
+			[ "${_o%% *}" = "$$" ] || exit 0
+			touch "$_l/owner"
+			sleep 60
+		done
+	) </dev/null >/dev/null 2>&1 &
+}
+
+# check_unlock: free the lock if its owner is this process.
+check_unlock() {
+	[ -n "${SDD_LOCK_HELD:-}" ] || return 0
+	_o=$(cat "$SDD_LOCK_HELD/owner" 2>/dev/null) || return 0
+	[ "${_o%% *}" != "$$" ] || { rm -rf "$SDD_LOCK_HELD"; unset SDD_LOCK_HELD; }
+	trap - INT TERM HUP
+}
+
 # run_check <id>: run every check.run command from the repo root, stdin closed. Exit 0
 # pass, 1 fail, 3 when the output shows zero tests ran. Records the result for <id> (if
 # given) and sets CHECK_LOG, CHECK_NOTRUN to the first command the shell could not run, and
@@ -1352,6 +1397,7 @@ run_check() {
 	[ ! -s "$CHECK_LOG" ] || mv -f "$CHECK_LOG" "$ST/checks/${1:-none}.prev.log"
 	: >"$CHECK_LOG"
 	echo $$ >"$ST/checks/${1:-none}.running" # FR-84.1: the stop hook reads it
+	check_lock
 	_rc=0
 	CHECK_NOTRUN=
 	_t0=$(date +%s)
@@ -1366,6 +1412,7 @@ run_check() {
 $_cmds
 EOF
 	CHECK_SECS=$(($(date +%s) - _t0))
+	check_unlock
 	check_articles "$CHECK_LOG" || _rc=1
 	standard_lint || _rc=1
 	rm -f "$ST/checks/${1:-none}.running"

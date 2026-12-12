@@ -65,7 +65,7 @@ DOD-95.2 Two `sdd check` runs started together in two worktrees run one after th
 
 ## Tasks (optional)
 - [x] T-95.1 Tests for the lock, FR-95.1 FR-95.2 FR-95.3 FR-95.4 (files: tests/t_check_lock.sh; test: SRC=$PWD SH=dash dash tests/t_check_lock.sh; size: M; expect: fail)
-- [ ] T-95.2 check_lock and check_unlock in run_check; tests/lib.sh's own SDD_LOCK, FR-95.1 FR-95.2 FR-95.3 FR-95.4 (files: .sdd/core/lib/common.sh, tests/lib.sh; test: SRC=$PWD SH=dash dash tests/t_check_lock.sh; size: M)
+- [x] T-95.2 check_lock and check_unlock in run_check; tests/lib.sh's own SDD_LOCK, FR-95.1 FR-95.2 FR-95.3 FR-95.4 (files: .sdd/core/lib/common.sh, tests/lib.sh; test: SRC=$PWD SH=dash dash tests/t_check_lock.sh; size: M)
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what

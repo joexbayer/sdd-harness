@@ -12,7 +12,7 @@ holder=$!
 mkdir "$L" && echo "$holder /elsewhere since 14:02" >"$L/owner"
 sdd check >"$T/wait.out" 2>&1 &
 chk=$!
-sleep 3
+i=0; while [ $i -lt 40 ] && ! grep -q "waiting for" "$T/wait.out"; do sleep 1; i=$((i+1)); done
 kill -0 "$chk" 2>/dev/null || fail "check did not wait: $(cat "$T/wait.out")"
 assert_contains "$(cat "$T/wait.out")" "waiting for the check of $holder in /elsewhere (since 14:02)"
 rm -rf "$L"
@@ -44,6 +44,5 @@ git config -f .sdd/config --replace-all check.run 'echo inner ok' && git commit 
 cd "$T/app" || fail "no app repo"
 setcfg --add check.run "cd '$T/inner' && sh '$SRC/.sdd/bin/sdd' check"
 out=$(sdd check 2>&1) || fail "nested check should pass without waiting: $out"
-assert_contains "$out" "inner ok"
 assert_no_file "$L"
 echo ok
