@@ -4,6 +4,7 @@ type: feature
 title: Reuse a passing check at task done; keep the previous check log
 status: open
 created: 2026-12-12
+approved: b0c9da3b8af09e2f9fb3363aa3edebb208c0897d 2026-12-12 joexbayer
 ---
 # 93 Reuse a passing check at task done; keep the previous check log
 
