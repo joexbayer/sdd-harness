@@ -64,8 +64,19 @@ DOD-99.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 - [x] T-99.2 protected_files, gate_level at block, ship and review, the protect key guard, FR-99.1 FR-99.2 FR-99.3 FR-99.4 (files: .sdd/core/lib/common.sh, .sdd/core/cmd/ship.sh, .sdd/core/cmd/review.sh, .sdd/core/config; test: SRC=$PWD SH=dash dash tests/t_protect.sh; size: M)
 
 ## Built
-<!-- Written by the agent at the end of the build, for the review: per requirement what
-changed (file:line) and which test proves it; deviations from the plan and why; follow-ups. -->
+- FR-99.1: common.sh protected_files (changed and untracked files since the merge base, against each
+  `[protect] path` glob, one per line); gate_level prints block for every gate in the type's list when
+  PROTECTED=1. ship.sh item_gates sets it and prints `protected path <first>[ and N more]: strict gates`.
+- FR-99.2: review.sh sets PROTECTED and lists "Protected files changed (strict gates; read these diffs
+  in full)" before "Sensitive files".
+- FR-99.3: no protect path: protected_files returns before any git call; nothing printed.
+- FR-99.4: `protect\.` added to item 98's gate-key regex in config_edited.
+- tests/t_protect.sh: FR-99.1 to 99.4, plus a glob with a space and review with nothing protected.
+- Verifier should-fix fixed by the lead: globs split on spaces, so `src/my dir/*` protected nothing;
+  now read one per line. Pre-existing, left: review.sensitive has the same split (follow-up).
+- Security pass (lead): a stricter gate only; the item can't drop its own protect paths (FR-99.4).
+  Builder: Sonnet; verifier: Opus.
+Verified by: claude-opus-5-5 at 62cea53: 4 of 4 FRs proven; a protect glob with a space is silently ignored (should-fix), and no test fails if review prints the protected section unconditionally (nit)
 
 ## Review (optional)
 <!-- What to change, one per line (the agent writes what the human asks). The agent works through them
