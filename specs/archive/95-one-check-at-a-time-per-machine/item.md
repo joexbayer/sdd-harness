@@ -2,9 +2,10 @@
 id: 95
 type: feature
 title: One check at a time per machine
-status: open
+status: shipped
 created: 2026-12-12
 approved: b4c23c5f34e61b1337b38c2b7a3d19ec4118efc8 2026-12-12 joexbayer
+shipped: 2026-12-14
 ---
 # 95 One check at a time per machine
 
