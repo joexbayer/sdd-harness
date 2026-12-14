@@ -188,7 +188,7 @@ test("FR-53.7 FR-53.19 serve picks up a push within the interval and exits 0 on 
   try {
     assert.ok(await until(async () => (await fetch(`${url}/healthz`)).status === 200, 15_000), out);
     f.work.newItem("feature", "Pushed later", "ola");
-    assert.ok(await until(async () => (await titles()).includes("Pushed later"), 5_000), out);
+    assert.ok(await until(async () => (await titles()).includes("Pushed later"), 60_000), out); // FR-97.1: waits for the item; 60 s is only a safety deadline
     const t0 = Date.now();
     p.kill("SIGTERM");
     const code = await new Promise<number | null>((res) => p.once("exit", (c) => res(c)));

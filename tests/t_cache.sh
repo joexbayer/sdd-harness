@@ -42,7 +42,7 @@ assert_not_contains "$(sdd ls)" 'Cached'
 git checkout -q -- .sdd
 
 # The same file under another id's folder (its path) is a row of its own.
-cp -r specs/archive/1-one specs/archive/3-three && git add -A && git commit -qm "docs(3): open chore \"Three\""
+cp -R specs/archive/1-one specs/archive/3-three && git add -A && git commit -qm "docs(3): open chore \"Three\""
 assert_contains "$(sdd ls --json)" '"id":3,"type":"chore","status":"shipped","phase":"done","frs":0,"tasks_done":0,"tasks_total":0,"title":"One"'
 
 # Deleting the cache changes nothing but speed.
