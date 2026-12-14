@@ -88,6 +88,43 @@ cells=$(printf '%s\n' "$rows" | TODAY=$(date +%F) SINCE=$since LAST=$last MINE=$
 	}' | sort -t "$(printf '\t')" -k1,1nr -k2,2nr | { if [ -n "$last" ]; then head -n "$last"; else cat; fi } |
 	sort -t "$(printf '\t')" -k2,2n | cut -f3-)
 
+# FR-102.2 FR-102.3 FR-102.4: the shipped items in the table that no item's fixes: names, and the
+# same per verifier model (the first word after "Verified by:"). Nothing shipped: no line.
+regret_free() {
+	_ids=$(printf '%s\n' "$cells" | awk -F '\t' '$2 == "shipped" { split($1, w, " "); printf "%s ", w[1] }')
+	[ -n "$_ids" ] || return 0
+	_base=$(cfg sdd.base main)
+	{
+		git grep -hn -E '^(fixes: *[0-9]|[ \t]*([-*][ \t]+)?Verified by:)' "$_base" -- "$SPECS/archive" "$SPECS/changes" 2>/dev/null | cut -c$((${#_base} + 2))- || true
+		git grep -n -E '^(fixes: *[0-9]|[ \t]*([-*][ \t]+)?Verified by:)' -- "$SPECS/archive" "$SPECS/changes" 2>/dev/null || true
+	} | IDS=$_ids awk '
+		{
+			i = index($0, ":"); path = substr($0, 1, i - 1); t = substr($0, i + 1); sub(/^[0-9]+:/, "", t)
+			n = split(path, p, "/"); id = p[n - 1] + 0
+			if (t ~ /^fixes:/) {
+				sub(/^fixes: */, "", t)
+				if (!((t + 0, id) in seen)) { seen[t + 0, id] = 1; by[t + 0] = (by[t + 0] == "" ? "" : by[t + 0] " and ") id }
+			} else vb[id] = t
+		}
+		END {
+			n = split(ENVIRON["IDS"], ids, " ")
+			for (k = 1; k <= n; k++) {
+				id = ids[k] + 0; t = vb[id]
+				sub(/^[ \t]*([-*][ \t]+)?Verified by:[ \t]*/, "", t); split(t, w, " "); m = w[1]; sub(/:$/, "", m)
+				if (m == "" || tolower(m) == "none") m = "unverified"
+				if (!(m in tot)) order[++nm] = m
+				tot[m]++
+				if (id in by) fixed = fixed (fixed == "" ? "" : ", ") id (nf++ == 0 ? " fixed by " : " by ") by[id]
+				else ok[m]++
+			}
+			printf "regret-free: %d of %d shipped%s\n", n - nf, n, (fixed == "" ? "" : " (" fixed ")")
+			line = ""
+			for (k = 1; k <= nm; k++) if (order[k] != "unverified") line = line (line == "" ? "" : ", ") order[k] " " ok[order[k]] + 0 " of " tot[order[k]]
+			if ("unverified" in tot) line = line (line == "" ? "" : ", ") "unverified " ok["unverified"] + 0 " of " tot["unverified"]
+			print "  by verifier: " line
+		}'
+}
+
 if [ -z "$cells" ]; then
 	echo "nothing in this window"
 	echo "next    $CMD summary --since 30d, or $CMD ls"
@@ -99,6 +136,7 @@ if [ "$fmt" = md ]; then
 		function cell(s) { gsub(/\|/, "\\|", s); return s }
 		BEGIN { print "| item | state | who | when |"; print "|---|---|---|---|" }
 		{ printf "| %s | %s | %s | %s |\n", cell($1), cell($2), cell($3), cell($4) }'
+	regret_free
 	exit 0
 fi
 
@@ -168,3 +206,4 @@ printf '%s\n' "$cells" | LC_ALL=C W=${COLUMNS:-100} F=$fmt awk -F '\t' '
 		}
 		hline(BL, BM, BR)
 	}'
+regret_free

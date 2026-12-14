@@ -4,6 +4,7 @@ type: hotfix
 title: {{title}}
 status: open
 created: {{date}}
+fixes:
 ---
 # {{id}} {{title}}
 

@@ -38,7 +38,7 @@ assert_contains "$out" '┌'
 assert_contains "$out" '│ item'
 assert_contains "$out" '1 (One)'
 assert_contains "$out" '4 (Old)'
-widths=$(printf '%s\n' "$out" | LC_ALL=C awk '{ s = $0; gsub(/[\200-\277]/, "", s); print length(s) }' | sort -u)
+widths=$(printf '%s\n' "$out" | grep -v -e '^regret-free' -e '^  by verifier' | LC_ALL=C awk '{ s = $0; gsub(/[\200-\277]/, "", s); print length(s) }' | sort -u)
 assert_eq "$(printf '%s\n' "$widths" | wc -l | tr -d ' ')" 1 "(every line of the table has the same width, å included)"
 
 # FR-5.4: the state is a sentence made of facts (a wide terminal, so cells do not wrap).
@@ -78,6 +78,7 @@ assert_not_contains "$out" 'kari'
 assert_contains "$out" '1 (One)'
 
 # FR-102.2, FR-102.3, FR-102.4: the regret-free line, per verifier model; left out when nothing shipped.
+unset GIT_AUTHOR_DATE GIT_COMMITTER_DATE # sh leaks the dated `sdd new` above into later commits
 assert_not_contains "$(sdd summary --since 2999-01-01 --last 1)" 'regret-free'
 mkdir -p specs/archive
 arch() { # id verified-line fixes
