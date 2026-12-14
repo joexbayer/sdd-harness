@@ -5,6 +5,7 @@ title: Protected paths are judged by strict gates
 status: open
 depends: 98
 created: 2026-12-14
+approved: 80c7c678eaeeee782ffaf613ef8bbfbbb5f55d5a 2026-12-14 joexbayer
 ---
 # 99 Protected paths are judged by strict gates
 
