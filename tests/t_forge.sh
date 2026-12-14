@@ -63,8 +63,9 @@ chmod +x "$T/bin/gh"
 PATH="$T/bin:$PATH" GH_STATE="$T/gh" GH_ORIGIN="$T/origin.git"
 export PATH GH_STATE GH_ORIGIN
 
-planned_item feature "Faster search"
 setcfg type.feature.reviewed block # FR-68.5 below
+git push -q origin main
+planned_item feature "Faster search"
 echo fast >search.txt && git add search.txt && git commit -qm "feat(1): search"
 fill "$ITEM" built && git commit -qam "docs(1): built"
 

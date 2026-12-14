@@ -113,11 +113,12 @@ assert_contains "$out" '✗ unknown attribute colour'
 assert_not_contains "$out" 'test: echo ran >ran.txt; colour'
 sdd task 'done' T-3.3 >/dev/null 2>&1 || fail "T-3.3 (a test with ;) failed"
 assert_contains "$(sdd task next)" '✗ unknown attribute colour'
-setcfg sdd.profile standard
+maincfg sdd.profile standard
 fill "$f" built && git add -A && git commit -qm "feat(3): T-3.3 semicolons"
 out=$(sdd ship 2>&1)
 assert_contains "$out" "tasks not done: T-3.1, T-3.2; tasks sdd cannot read: T-3.1 (unknown attribute colour"
 assert_contains "$out" "T-3.2 (size must be S, M or L, not XL)"
+maincfg sdd.profile lite
 
 # FR-36.2: a batch belongs to one role: it ends where `by:` changes (no by: is the builder).
 git switch -q main

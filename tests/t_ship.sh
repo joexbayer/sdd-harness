@@ -241,7 +241,7 @@ out=$(sdd ship 2>&1) || fail "a [sdd] edit should ship: $out"
 # FR-98.1: a fix that changes a gate key is refused naming it; FR-98.3: a chore may.
 new_repo
 planned_item fix "Lite profile"
-setcfg sdd.profile lite
+setcfg sdd.profile standard
 echo p >p.txt && git add p.txt && git commit -qm "fix(1): code"
 fill "$ITEM" built && git commit -qam "docs(1): built"
 out=$(sdd ship 2>&1)
