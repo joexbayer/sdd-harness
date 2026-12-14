@@ -41,6 +41,8 @@ demand. Proof: `cd server && node --test test/http.test.ts` passes here, where i
 - FR-97.1: server/test/http.test.ts:191 waits up to 60 s (was 5 s) for "Pushed later" to show; it still polls
   every 200 ms and returns at once. Passes here (10 of 10 in http.test.ts, 35 s for the file) where it
   failed at 5 s. Healthz 15 s and SIGTERM 10 s are unchanged.
+- Deviation: tests/t_cache.sh:45 `cp -r` → `cp -R`. CI's macOS runner got a newer shellcheck whose
+  SC2336 flags `cp -r` (behaviour depends on the platform); it failed the check on this PR and would on main.
 - Built by the lead (one line). Verified by: none (a one-line test deadline; the lead ran it, no second
   model needed for the risk).
 
