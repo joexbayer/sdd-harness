@@ -38,7 +38,7 @@ assert_contains "$out" '┌'
 assert_contains "$out" '│ item'
 assert_contains "$out" '1 (One)'
 assert_contains "$out" '4 (Old)'
-widths=$(printf '%s\n' "$out" | LC_ALL=C awk '{ s = $0; gsub(/[\200-\277]/, "", s); print length(s) }' | sort -u)
+widths=$(printf '%s\n' "$out" | grep -v -e '^regret-free' -e '^  by verifier' | LC_ALL=C awk '{ s = $0; gsub(/[\200-\277]/, "", s); print length(s) }' | sort -u)
 assert_eq "$(printf '%s\n' "$widths" | wc -l | tr -d ' ')" 1 "(every line of the table has the same width, å included)"
 
 # FR-5.4: the state is a sentence made of facts (a wide terminal, so cells do not wrap).
@@ -77,6 +77,26 @@ out=$(sdd summary --mine)
 assert_not_contains "$out" 'kari'
 assert_contains "$out" '1 (One)'
 
+# FR-102.2, FR-102.3, FR-102.4: the regret-free line, per verifier model; left out when nothing shipped.
+unset GIT_AUTHOR_DATE GIT_COMMITTER_DATE # sh leaks the dated `sdd new` above into later commits
+assert_not_contains "$(sdd summary --since 2999-01-01 --last 1)" 'regret-free'
+mkdir -p specs/archive
+arch() { # id verified-line fixes
+	mkdir -p "specs/archive/$1-x"
+	printf -- '---\nid: %s\ntype: chore\ntitle: X%s\nstatus: shipped\nfixes: %s\n---\n# %s X\n\n## Built\n%s\n' "$1" "$1" "$3" "$1" "$2" >"specs/archive/$1-x/item.md"
+}
+arch 11 'Verified by: opus-x: ok' ''
+arch 12 'Verified by: opus-x: ok' ''
+arch 13 'Verified by: sonnet: ok' ''
+arch 14 'Verified by: none' 11
+arch 15 '' 13
+git add -A && git commit -qm "docs: archive 11-15"
+out=$(sdd summary --since today)
+assert_contains "$out" 'regret-free: 4 of 6 shipped (11 fixed by 14, 13 by 15)'
+assert_contains "$out" '  by verifier: opus-x 1 of 2, sonnet 0 of 1, unverified 3 of 3'
+assert_contains "$(sdd summary --since today --md)" 'regret-free: 4 of 6 shipped'
+assert_contains "$(sdd summary --since today --ascii)" 'regret-free: 4 of 6 shipped'
+
 # FR-5.7: Markdown for PRs and chat; ASCII for plain terminals.
 out=$(sdd summary --md)
 assert_eq "$(printf '%s\n' "$out" | head -n 1)" '| item | state | who | when |'
@@ -85,4 +105,11 @@ git switch -q feature/2-* 2>/dev/null || git switch -q "$(git branch --format='%
 sed 's/^title: .*/title: Pipes | in titles/' "$(ls specs/changes/2-*/item.md)" >"$T/t" && cp "$T/t" "$(ls specs/changes/2-*/item.md)"
 assert_contains "$(sdd summary --md)" '2 (Pipes \| in titles)'
 assert_contains "$(sdd summary --ascii)" '+---'
+# FR-102.2: on a branch cut before 11-15 shipped, the line still reads main's fixes: and Verified by.
+assert_contains "$(sdd summary --since today)" 'regret-free: 4 of 6 shipped (11 fixed by 14, 13 by 15)'
+# FR-102.1: a new fix has an empty fixes: line, and its plan step asks for it.
+git stash -q && git switch -q main
+sdd new fix "Crit" >/dev/null 2>&1 || fail "new fix failed"
+grep -qx 'fixes:' specs/changes/*-crit/item.md || fail "new fix has no fixes: line"
+assert_contains "$(sdd next)" 'Caused by a shipped item? Set `fixes: <its id>` in the frontmatter.'
 exit 0

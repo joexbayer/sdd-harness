@@ -8,6 +8,9 @@ item_phase
 
 base=$(cfg sdd.base main)
 mb=$(git merge-base "$base" HEAD)
+# FR-99.2: protected paths put every gate at block, so find them before the gate lines.
+prot=$(protected_files)
+[ -z "$prot" ] || export PROTECTED=1
 # FR-22.4: the code this review shows, so ship can tell when it changes afterwards (this clone).
 review_print >"$ST/checks/$ID.reviewed" || rm -f "$ST/checks/$ID.reviewed"
 title=$IR_TITLE
@@ -65,6 +68,11 @@ git ls-files --others --exclude-standard | grep -v "^$SPECS/" | sed 's/^/  untra
 # decides, so the human reads these diffs in full. Globs: [review] sensitive (core, user and
 # project lists add up); this tool's own folder always counts. Names git still quotes (tabs,
 # quotes, newlines) always count too: a hidden workflow must not slip past by its name.
+if [ -n "$prot" ]; then
+	echo
+	echo "Protected files changed (strict gates; read these diffs in full)"
+	printf '%s\n' "$prot" | sed 's/^/  /'
+fi
 globs=$(cfg_every review.sensitive)
 sens=$({
 	git -c core.quotePath=false diff --name-only "$mb"
@@ -98,6 +106,8 @@ if [ -n "$frs" ]; then
 	# Only files this item changed (FR-47.1): an adopted repo's older text can say FR-1.3 too.
 	# Uncommitted and untracked count: agents often leave new tests uncommitted until the human ships.
 	none="✗ not named in this item's changes"
+	# FR-100.2, FR-100.3: the verifier's proof line per FR; none when the file exists but lacks one.
+	proof=$ST/evidence/$ID/proof.txt
 	changed=$( { git diff --name-only --relative "$mb"; git ls-files --others --exclude-standard; } | sort -u)
 	for fr in $frs; do
 		hits=$(git grep --untracked -nwF "$fr" -- . ":(exclude)$SPECS" 2>/dev/null |
@@ -105,6 +115,7 @@ if [ -n "$frs" ]; then
 			head -n 5 | paste -sd ' ' -)
 		[ -n "$hits" ] || unnamed=1
 		printf '  %-10s %s\n' "$fr" "${hits:-$none}"
+		[ ! -f "$proof" ] || printf "    proof  %s\n" "$(awk -v f="$fr" '$1 == f { sub(/^[^ ]+ /, ""); print; exit }' "$proof" | grep . || echo "✗ none")"
 	done
 	[ -z "$unnamed" ] || echo "  (✗ is for your review only: ship does not check it)"
 fi

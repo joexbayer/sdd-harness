@@ -59,8 +59,8 @@ sdd check >/dev/null 2>&1 || fail "check failed"
 built_with ''
 assert_contains "$(sdd review)" 'Verified by: (missing)'
 assert_contains "$(sdd review)" 'check   '
-# FR-22.3: strict blocks a missing line and "none", naming the gate.
-setcfg sdd.profile strict
+# FR-22.3: strict blocks a missing line and "none", naming the gate (set on main: an item cannot change its gates, FR-98.1).
+maincfg sdd.profile strict
 out=$(sdd ship 2>&1)
 assert_eq $? 1 "(strict, no Verified by)"
 assert_contains "$out" 'not verified (gate verified)'
@@ -199,7 +199,7 @@ git commit -qam "docs: three FRs" && sdd approve >/dev/null 2>&1 || fail "re-app
 done_tasks
 echo proof >proof.txt && git add proof.txt && git commit -qm "fix(1): proof"
 built_with 'Verified by: opus at abc1234: 2 of 3 FRs proven; one gap'
-setcfg sdd.profile strict
+maincfg sdd.profile strict
 # FR-94.1: n < m is refused in strict, naming the counts and the gate.
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1)
@@ -214,11 +214,11 @@ assert_contains "$out" 'the verifier proved 4 of 3 FRs'
 built_with 'Verified by: opus at abc1234: 2 of 3 FRs proven; one gap'
 sdd review >/dev/null 2>&1
 # FR-94.1: standard blocks too.
-setcfg sdd.profile standard
+maincfg sdd.profile standard
 out=$(sdd ship 2>&1)
 assert_eq $? 1 "(standard, 2 of 3)"
 assert_contains "$out" 'the verifier proved 2 of 3 FRs'
-setcfg sdd.profile strict
+maincfg sdd.profile strict
 # FR-94.2: m differs from the plan's FR count.
 built_with 'Verified by: opus at abc1234: 2 of 2 FRs proven; no findings'
 sdd review >/dev/null 2>&1
@@ -252,7 +252,6 @@ git commit -qam "docs: two FRs" && sdd approve >/dev/null 2>&1 || fail "re-appro
 done_tasks
 echo proof >proof.txt && git add proof.txt && git commit -qm "fix(1): proof"
 built_with 'Verified by: opus at abc1234: 1 of 2 FRs proven; one gap'
-setcfg sdd.profile lite
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1) || fail "lite must still ship: $out"
 assert_contains "$out" 'warning: item 1 (gate proven): the verifier proved 1 of 2 FRs'
@@ -263,8 +262,29 @@ planned_item fix "Proof off" tasks
 done_tasks
 echo proof >proof.txt && git add proof.txt && git commit -qm "fix(1): proof"
 built_with 'Verified by: opus: looks fine'
-setcfg type.fix.verified off
+maincfg type.fix.verified off
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1) || fail "ship with the verified gate off failed: $out"
 assert_not_contains "$out" '(gate proven)'
+# FR-100.1: the verifier brief says how to answer each FR and where to write the proof.
+assert_contains "$(cat "$SRC/.sdd/core/prompts/role-verifier.md")" 'only from a command you ran, never from "## Built", the builder'
+assert_contains "$(cat "$SRC/.sdd/core/prompts/role-verifier.md")" 'sdd/evidence/<item id>/proof.txt'
+assert_contains "$(cat "$SRC/.sdd/core/prompts/role-verifier.md")" 'FR-<id>.<n> yes|no|inconclusive: <command> → <the output line that shows it>'
+
+# FR-100.2, FR-100.3: review prints each FR's proof line under it, or "proof  ✗ none".
+new_repo proof_lines
+planned_item fix "Proof lines" tasks
+awk '{ print } $0 == "## Expected behaviour" { print "FR-1.1 one"; print "FR-1.2 two" }' "$ITEM" >"$T/p" && cp "$T/p" "$ITEM"
+git commit -qam "docs: two FRs" && sdd approve >/dev/null 2>&1 || fail "re-approve failed"
+done_tasks
+echo '// FR-1.1 FR-1.2' >t.txt && git add t.txt && git commit -qm "fix(1): t"
+# No proof.txt (an older verifier run): review shows no proof lines.
+assert_not_contains "$(sdd review)" 'proof  '
+ev=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)/sdd/evidence/1
+mkdir -p "$ev" && echo 'FR-1.1 yes: sh tests/t_page.sh → ok 20 rows' >"$ev/proof.txt"
+out=$(sdd review)
+assert_contains "$out" '    proof  yes: sh tests/t_page.sh → ok 20 rows'
+assert_contains "$out" '    proof  ✗ none'
+assert_eq "$(printf '%s\n' "$out" | grep -c 'proof  ')" 2 "(one proof line per FR)"
+rm -rf "$ev"
 exit 0

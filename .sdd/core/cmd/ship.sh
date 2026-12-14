@@ -131,6 +131,13 @@ type_guard() {
 # item_gates: the gates that look at the item, for a first ship and (FR-68.5) for new commits on
 # a PR or its merge.
 item_gates() {
+	# FR-99.1: a protected path puts every gate of the type at block.
+	pf=$(protected_files)
+	if [ -n "$pf" ]; then
+		export PROTECTED=1
+		_n=$(printf '%s\n' "$pf" | wc -l | tr -d ' ')
+		echo "protected path $(printf '%s\n' "$pf" | sed -n 1p)$([ "$_n" -le 1 ] || echo " and $((_n - 1)) more"): strict gates"
+	fi
 	[ -z "$(missing_sections "$IFILE" plan)" ] ||
 		gate planned "item $ID: the plan is incomplete (empty: $(joinlist "$(missing_sections "$IFILE" plan)"))"
 	if [ "$(gate_level approved "$ITYPE")" != off ]; then

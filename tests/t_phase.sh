@@ -156,7 +156,7 @@ grep -q '^- \[x\] T-1.1 Below' "$f" || fail "T-1.1 not ticked"
 git commit -qam "fix(1): T-1.1 below the fence"
 sdd check >/dev/null 2>&1
 assert_contains "$(sdd status)" '"## Built" is not written yet'
-setcfg profile.lite.built block
+maincfg profile.lite.built block
 assert_contains "$(sdd ship 2>&1)" 'item 1: "## Built" is not written yet'
 sed 's/^- \[x\] T-1.1 Below the fence/- [x] T-1.1 Below the fence, renamed/' "$f" >"$T/p" && cp "$T/p" "$f"
 assert_contains "$(sdd status)" 'the plan changed after approval'

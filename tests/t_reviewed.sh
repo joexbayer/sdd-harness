@@ -10,9 +10,9 @@ built() {
 	git commit -qam "docs: built"
 }
 
+setcfg sdd.profile strict
 planned_item fix "Cache" tasks
 done_tasks
-setcfg sdd.profile strict
 mkdir -p src && echo a >src/a.js && echo b >src/b.js && git add src && git commit -qm "fix(1): cache"
 built
 seen=$(git rev-parse --git-common-dir)/sdd/checks/1.reviewed
@@ -42,9 +42,9 @@ assert_not_contains "$out" 'review'
 assert_contains "$out" 'shipped 1'
 
 # FR-22.4: lite warns and ships.
+setcfg sdd.profile lite
 planned_item fix "Evict" tasks
 done_tasks
-setcfg sdd.profile lite
 echo c >src/c.js && git add src && git commit -qm "fix(2): evict"
 built
 out=$(sdd ship 2>&1) || fail "lite ship without a review failed: $out"
@@ -65,4 +65,11 @@ setcfg --replace-all check.run true
 out=$(sdd review 2>&1)
 id=$(sed -n 's/^id: //p' "$ITEM")
 assert_contains "$out" "⚠ item $id: changes the check that judges it (check.run): change [check] in a chore"
+# FR-98.2: review warns when the item changed a gate key.
+new_repo
+planned_item fix "Gate off"
+setcfg type.fix.verified off
+out=$(sdd review 2>&1)
+id=$(sed -n 's/^id: //p' "$ITEM")
+assert_contains "$out" "⚠ item $id: changes the gates that judge it (type.fix.verified): change them in a chore"
 echo ok

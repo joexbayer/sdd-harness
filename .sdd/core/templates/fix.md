@@ -4,6 +4,7 @@ type: fix
 title: {{title}}
 status: open
 created: {{date}}
+fixes:
 ---
 # {{id}} {{title}}
 

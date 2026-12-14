@@ -150,6 +150,10 @@
 	sensitive = .mcp.json
 	sensitive = .codex/*
 	sensitive = .cursor/*
+# Protected paths (shell patterns, * matches /): an item that changes one is judged with every gate
+# at block, in any profile. None by default; the project names its own, in .sdd/config:
+# [protect]
+#   path = src/auth/*
 # Building: `sdd task next` gives the builder the first open task, joined by the open
 # `size: S` tasks right after it (while it is S too), up to this many; M and L tasks run alone.
 # A task with `expect: fail` ends its batch.

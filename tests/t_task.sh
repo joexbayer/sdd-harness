@@ -95,7 +95,7 @@ assert_contains "$(sdd task)" "commit $(git rev-parse --short HEAD)"
 assert_not_contains "$(sdd task)" "$(git rev-parse --short HEAD)$(git rev-parse --short HEAD)"
 
 # FR-15.2 (no test: the check runs), FR-15.7 (the tasks gate): standard blocks open tasks.
-setcfg sdd.profile standard
+maincfg sdd.profile standard
 out=$(sdd ship 2>&1)
 assert_eq $? 1 "(open task in standard)"
 assert_contains "$out" 'tasks not done: T-1.3, T-1.4'
