@@ -58,8 +58,21 @@ DOD-98.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 - [x] T-98.2 config_edited for [check] and the gate keys, in ship and review, FR-98.1 FR-98.2 FR-98.3 (files: .sdd/core/lib/common.sh, .sdd/core/cmd/ship.sh, .sdd/core/cmd/review.sh; test: SRC=$PWD SH=dash dash tests/t_ship.sh && SRC=$PWD SH=dash dash tests/t_reviewed.sh; size: S)
 
 ## Built
-<!-- Written by the agent at the end of the build, for the review: per requirement what
-changed (file:line) and which test proves it; deviations from the plan and why; follow-ups. -->
+- FR-98.1 to FR-98.3: .sdd/core/lib/common.sh ~1274 config_edited <regex> <what> <hint> (the old check_edited
+  body); check_edited now calls it for `^check\.` (message unchanged) and for
+  `^(sdd\.(profile|gates)|profile\.|type\.|standards\.)` ("changes the gates that judge it (<keys>): change
+  them in a chore"). ship.sh:197, review.sh:50 and approve.sh:58 already call check_edited, so all three
+  report both; approve now also warns on gate keys.
+- Tests: tests/t_ship.sh (a fix setting sdd.profile or type.fix.verified is refused; a chore setting
+  sdd.profile ships; sdd.remote stays free), tests/t_reviewed.sh (the review warning). tests/lib.sh gets
+  `maincfg` (set config on main, rebase the item onto it), used where older tests set gate keys on an item
+  branch: t_reviewed, t_verified, t_phase, t_batch, t_task, t_forge.
+- Security pass (lead): this closes a hole (an item lowering its own gates); no new input.
+- Full check not run yet. Builder: Sonnet; verifier: Opus (15 test files under dash, mutations).
+- Follow-ups (nits): the regex has no end anchor (sdd.profiles would match; no such key today); when
+  [check] and gate keys both change, ship shows the second line without the `sdd:` prefix. Pre-existing:
+  approve judges the analyzed gate by the branch's config.
+Verified by: claude-opus-5-5 at b0d6447: 3 of 3 FRs proven; nits: unanchored regex, unprefixed second ship line
 
 ## Review (optional)
 <!-- What to change, one per line (the agent writes what the human asks). The agent works through them
