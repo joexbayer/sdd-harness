@@ -2,8 +2,9 @@
 id: 96
 type: chore
 title: AGENTS block: skip an item by risk, not size; a capped follow-ups list
-status: open
+status: shipped
 created: 2026-12-12
+shipped: 2026-12-14
 ---
 # 96 AGENTS block: skip an item by risk, not size; a capped follow-ups list
 
