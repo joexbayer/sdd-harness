@@ -52,7 +52,7 @@ Standards: plain-writing
 DOD-102.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 
 ## Tasks (optional)
-- [ ] T-102.1 Tests for fixes: and the summary line, FR-102.1 FR-102.2 FR-102.3 FR-102.4 (files: tests/t_summary.sh; test: SRC=$PWD SH=dash dash tests/t_summary.sh; size: M; expect: fail)
+- [x] T-102.1 Tests for fixes: and the summary line, FR-102.1 FR-102.2 FR-102.3 FR-102.4 (files: tests/t_summary.sh; test: SRC=$PWD SH=dash dash tests/t_summary.sh; size: M; expect: fail)
 - [ ] T-102.2 fixes: in the fix and hotfix templates and plan prompts; the regret-free lines in summary, FR-102.1 FR-102.2 FR-102.3 FR-102.4 (files: .sdd/core/templates/fix.md, .sdd/core/templates/hotfix.md, .sdd/core/prompts/plan.fix.md, .sdd/core/prompts/plan.hotfix.md, .sdd/core/cmd/summary.sh; test: SRC=$PWD SH=dash dash tests/t_summary.sh; size: M)
 
 ## Built
