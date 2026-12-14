@@ -171,7 +171,7 @@ This repo tracks changes with $NAME (\`$DIRNAME/\`). Before changing code, run \
   agent has them (\`$CMD sync <agent>\`), with the command as fallback.
 - Start: \`$CMD new <$(types | paste -sd '|' -)> "title"\`
 - Risk, not size, decides whether a change needs an item. None for a chore, docs, or a small fix
-  with a known cause (its failing test first): commit it as `chore: …` or `fix: …` on a short branch.
+  with a known cause (its failing test first): commit it as \`chore: …\` or \`fix: …\` on a short branch.
   Login, permissions, money, personal data, stored formats and public interfaces always get one.
 - Small bugs and flakes found on the way go in \`$SPECS/followups.md\` (12 lines at most), not an
   item of their own; an item in that area takes 1-3 of them as tasks.
