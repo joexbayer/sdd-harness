@@ -4,6 +4,7 @@ type: feature
 title: Regret-free rate: shipped items that later needed a fix
 status: open
 created: 2026-12-14
+approved: a273502088a01721e20ee1561eef3f1305f039b5 2026-12-14 joexbayer
 ---
 # 102 Regret-free rate: shipped items that later needed a fix
 
