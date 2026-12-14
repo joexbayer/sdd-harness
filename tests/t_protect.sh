@@ -32,10 +32,21 @@ out=$(sdd ship 2>&1) || fail "an unprotected change should ship: $out"
 assert_contains "$out" 'not verified (gate verified)'
 assert_not_contains "$out" 'protected path'
 
+# FR-99.1: a glob with a space is one glob.
+new_repo r5
+planned_item fix "Spaced"
+maincfg protect.path 'src/my dir/*'
+built_item Spaced 'src/my dir/a.sh'
+assert_contains "$(sdd review 2>&1)" '  src/my dir/a.sh'
+out=$(sdd ship 2>&1)
+assert_eq $? 1 "(protected glob with a space)"
+assert_contains "$out" 'protected path src/my dir/a.sh: strict gates'
+
 # FR-99.3: no [protect] path at all.
 new_repo r3
 planned_item fix "Plain"
 built_item Plain src/auth/login.sh
+assert_not_contains "$(sdd review 2>&1)" 'Protected files changed'
 out=$(sdd ship 2>&1) || fail "no protect path should ship: $out"
 assert_not_contains "$out" 'protected path'
 

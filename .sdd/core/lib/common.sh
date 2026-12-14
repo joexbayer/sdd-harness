@@ -243,8 +243,7 @@ protected_files() {
 		git -c core.quotePath=false diff --name-only "$_mb"
 		git -c core.quotePath=false ls-files --others --exclude-standard
 	} | sort -u | while IFS= read -r _p; do
-		set -f
-		for _g in $_globs; do
+		printf '%s\n' "$_globs" | while IFS= read -r _g; do
 			# shellcheck disable=SC2254 # $_g is a pattern on purpose
 			case $_p in ($_g) echo "$_p" && break ;; esac
 		done
