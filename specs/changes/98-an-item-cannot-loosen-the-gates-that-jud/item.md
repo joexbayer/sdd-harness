@@ -55,7 +55,7 @@ DOD-98.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 
 ## Tasks (optional)
 - [x] T-98.1 Tests for gate-key edits, FR-98.1 FR-98.2 FR-98.3 (files: tests/t_ship.sh, tests/t_reviewed.sh; test: SRC=$PWD SH=dash dash tests/t_ship.sh && SRC=$PWD SH=dash dash tests/t_reviewed.sh; size: S; expect: fail)
-- [ ] T-98.2 config_edited for [check] and the gate keys, in ship and review, FR-98.1 FR-98.2 FR-98.3 (files: .sdd/core/lib/common.sh, .sdd/core/cmd/ship.sh, .sdd/core/cmd/review.sh; test: SRC=$PWD SH=dash dash tests/t_ship.sh && SRC=$PWD SH=dash dash tests/t_reviewed.sh; size: S)
+- [x] T-98.2 config_edited for [check] and the gate keys, in ship and review, FR-98.1 FR-98.2 FR-98.3 (files: .sdd/core/lib/common.sh, .sdd/core/cmd/ship.sh, .sdd/core/cmd/review.sh; test: SRC=$PWD SH=dash dash tests/t_ship.sh && SRC=$PWD SH=dash dash tests/t_reviewed.sh; size: S)
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what
