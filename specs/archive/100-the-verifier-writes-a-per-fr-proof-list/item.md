@@ -2,10 +2,11 @@
 id: 100
 type: feature
 title: The verifier writes a per-FR proof list from what it ran
-status: open
+status: shipped
 depends: 94
 created: 2026-12-14
 approved: 95b8e96c506330e455327df6dff1dd497243da9b 2026-12-14 joexbayer
+shipped: 2026-12-14
 ---
 # 100 The verifier writes a per-FR proof list from what it ran
 

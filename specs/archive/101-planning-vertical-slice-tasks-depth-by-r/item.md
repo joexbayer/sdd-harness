@@ -2,8 +2,9 @@
 id: 101
 type: chore
 title: Planning: vertical-slice tasks, depth by risk, a pass for conflicting FRs
-status: open
+status: shipped
 created: 2026-12-14
+shipped: 2026-12-14
 ---
 # 101 Planning: vertical-slice tasks, depth by risk, a pass for conflicting FRs
 
