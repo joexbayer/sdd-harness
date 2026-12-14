@@ -2,8 +2,9 @@
 id: 92
 type: chore
 title: One commit per task: test, code and tick together
-status: open
+status: shipped
 created: 2026-12-12
+shipped: 2026-12-14
 ---
 # 92 One commit per task: test, code and tick together
 
