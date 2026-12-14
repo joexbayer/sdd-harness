@@ -11,7 +11,7 @@ built_item() {
 }
 
 # FR-99.1 FR-99.2: a protected file with no verifier is refused, naming the path.
-new_repo
+new_repo r1
 planned_item fix "Login"
 maincfg protect.path 'src/auth/*'
 built_item Login src/auth/login.sh
@@ -24,7 +24,7 @@ assert_contains "$out" 'protected path src/auth/login.sh: strict gates'
 assert_contains "$out" 'not verified (gate verified)'
 
 # FR-99.3: the same set-up touching other files ships with a warning.
-new_repo
+new_repo r2
 planned_item fix "Button"
 maincfg protect.path 'src/auth/*'
 built_item Button src/ui/button.sh
@@ -33,14 +33,14 @@ assert_contains "$out" 'not verified (gate verified)'
 assert_not_contains "$out" 'protected path'
 
 # FR-99.3: no [protect] path at all.
-new_repo
+new_repo r3
 planned_item fix "Plain"
 built_item Plain src/auth/login.sh
 out=$(sdd ship 2>&1) || fail "no protect path should ship: $out"
 assert_not_contains "$out" 'protected path'
 
 # FR-99.4: a fix that drops protect.path is refused.
-new_repo
+new_repo r4
 planned_item fix "Drop"
 maincfg protect.path 'src/auth/*'
 setcfg --unset-all protect.path

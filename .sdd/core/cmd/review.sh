@@ -8,6 +8,9 @@ item_phase
 
 base=$(cfg sdd.base main)
 mb=$(git merge-base "$base" HEAD)
+# FR-99.2: protected paths put every gate at block, so find them before the gate lines.
+prot=$(protected_files)
+[ -z "$prot" ] || export PROTECTED=1
 # FR-22.4: the code this review shows, so ship can tell when it changes afterwards (this clone).
 review_print >"$ST/checks/$ID.reviewed" || rm -f "$ST/checks/$ID.reviewed"
 title=$IR_TITLE
@@ -65,6 +68,11 @@ git ls-files --others --exclude-standard | grep -v "^$SPECS/" | sed 's/^/  untra
 # decides, so the human reads these diffs in full. Globs: [review] sensitive (core, user and
 # project lists add up); this tool's own folder always counts. Names git still quotes (tabs,
 # quotes, newlines) always count too: a hidden workflow must not slip past by its name.
+if [ -n "$prot" ]; then
+	echo
+	echo "Protected files changed (strict gates; read these diffs in full)"
+	printf '%s\n' "$prot" | sed 's/^/  /'
+fi
 globs=$(cfg_every review.sensitive)
 sens=$({
 	git -c core.quotePath=false diff --name-only "$mb"

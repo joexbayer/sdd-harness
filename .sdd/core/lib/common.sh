@@ -220,15 +220,36 @@ types() {
 # a per-type level beats the profile's level.
 gate_level() {
 	[ -n "$CFG_ON" ] || cfg_load
-	CFG_TAB=$CFG_TAB G=$1 T=$2 awk "$AWK_CFG"'BEGIN {
+	CFG_TAB=$CFG_TAB G=$1 T=$2 P=${PROTECTED:-} awk "$AWK_CFG"'BEGIN {
 		g = ENVIRON["G"]; t = ENVIRON["T"]
 		gates = cfg_get("type." t ".gates", "123")
 		if (!cfg_found) { gates = cfg_get("sdd.gates", "123"); if (!cfg_found) gates = "planned approved check built" }
 		if (!index(" " gates " ", " " g " ")) { print "off"; exit }
+		if (ENVIRON["P"] == 1) { print "block"; exit }
 		v = cfg_get("type." t "." g, "123"); if (cfg_found) { print v; exit }
 		p = cfg_get("sdd.profile", "123"); if (!cfg_found) p = "standard"
 		v = cfg_get("profile." p "." g, "123"); print (cfg_found ? v : "off")
 	}'
+}
+
+# protected_files: the files this item changed since it branched that match a [protect] path glob
+# (FR-99.1). Callers set PROTECTED=1 when it prints any: gate_level reads it.
+PROTECTED=
+protected_files() {
+	_globs=$(cfg_every protect.path)
+	[ -n "$_globs" ] || return 0
+	_mb=$(git merge-base "$(cfg sdd.base main)" HEAD) || return 0
+	_pf=$({
+		git -c core.quotePath=false diff --name-only "$_mb"
+		git -c core.quotePath=false ls-files --others --exclude-standard
+	} | sort -u | while IFS= read -r _p; do
+		set -f
+		for _g in $_globs; do
+			# shellcheck disable=SC2254 # $_g is a pattern on purpose
+			case $_p in ($_g) echo "$_p" && break ;; esac
+		done
+	done)
+	[ -z "$_pf" ] || printf '%s\n' "$_pf"
 }
 
 # gate_blocks <gate> <type>: true unless the level is off or warn; an empty or
@@ -1300,7 +1321,7 @@ config_edited() {
 # check_edited: the lines for a changed [check] (FR-75.1) and for changed gate keys (FR-98.1).
 check_edited() {
 	config_edited '^check\.' "the check that judges it" "change [check] in a chore"
-	config_edited '^(sdd\.(profile|gates)|profile\.|type\.|standards\.)' "the gates that judge it" "change them in a chore"
+	config_edited '^(sdd\.(profile|gates)|profile\.|type\.|standards\.|protect\.)' "the gates that judge it" "change them in a chore"
 }
 
 # usage_on: usage tracking is switched on ([usage] track = true, yours or the project's); off by

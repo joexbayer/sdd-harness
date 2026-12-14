@@ -61,7 +61,7 @@ DOD-99.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 
 ## Tasks (optional)
 - [x] T-99.1 Tests for protected paths, FR-99.1 FR-99.2 FR-99.3 FR-99.4 (files: tests/t_protect.sh; test: SRC=$PWD SH=dash dash tests/t_protect.sh; size: M; expect: fail)
-- [ ] T-99.2 protected_files, gate_level at block, ship and review, the protect key guard, FR-99.1 FR-99.2 FR-99.3 FR-99.4 (files: .sdd/core/lib/common.sh, .sdd/core/cmd/ship.sh, .sdd/core/cmd/review.sh, .sdd/core/config; test: SRC=$PWD SH=dash dash tests/t_protect.sh; size: M)
+- [x] T-99.2 protected_files, gate_level at block, ship and review, the protect key guard, FR-99.1 FR-99.2 FR-99.3 FR-99.4 (files: .sdd/core/lib/common.sh, .sdd/core/cmd/ship.sh, .sdd/core/cmd/review.sh, .sdd/core/config; test: SRC=$PWD SH=dash dash tests/t_protect.sh; size: M)
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what
