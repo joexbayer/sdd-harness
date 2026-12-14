@@ -266,4 +266,25 @@ maincfg type.fix.verified off
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1) || fail "ship with the verified gate off failed: $out"
 assert_not_contains "$out" '(gate proven)'
+# FR-100.1: the verifier brief says how to answer each FR and where to write the proof.
+assert_contains "$(cat "$SRC/.sdd/core/prompts/role-verifier.md")" 'only from a command you ran, never from "## Built", the builder'
+assert_contains "$(cat "$SRC/.sdd/core/prompts/role-verifier.md")" 'sdd/evidence/<item id>/proof.txt'
+assert_contains "$(cat "$SRC/.sdd/core/prompts/role-verifier.md")" 'FR-<id>.<n> yes|no|inconclusive: <command> → <the output line that shows it>'
+
+# FR-100.2, FR-100.3: review prints each FR's proof line under it, or "proof  ✗ none".
+new_repo proof_lines
+planned_item fix "Proof lines" tasks
+awk '{ print } $0 == "## Expected behaviour" { print "FR-1.1 one"; print "FR-1.2 two" }' "$ITEM" >"$T/p" && cp "$T/p" "$ITEM"
+git commit -qam "docs: two FRs" && sdd approve >/dev/null 2>&1 || fail "re-approve failed"
+done_tasks
+echo '// FR-1.1 FR-1.2' >t.txt && git add t.txt && git commit -qm "fix(1): t"
+# No proof.txt (an older verifier run): review shows no proof lines.
+assert_not_contains "$(sdd review)" 'proof  '
+ev=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)/sdd/evidence/1
+mkdir -p "$ev" && echo 'FR-1.1 yes: sh tests/t_page.sh → ok 20 rows' >"$ev/proof.txt"
+out=$(sdd review)
+assert_contains "$out" '    proof  yes: sh tests/t_page.sh → ok 20 rows'
+assert_contains "$out" '    proof  ✗ none'
+assert_eq "$(printf '%s\n' "$out" | grep -c 'proof  ')" 2 "(one proof line per FR)"
+rm -rf "$ev"
 exit 0

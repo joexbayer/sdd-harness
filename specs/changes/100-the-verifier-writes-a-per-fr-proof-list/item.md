@@ -57,7 +57,7 @@ Standards: plain-writing
 DOD-100.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 
 ## Tasks (optional)
-- [ ] T-100.1 Tests: the brief's evidence rule and line format; review prints proof lines and ✗ none, FR-100.1 FR-100.2 FR-100.3 (files: tests/t_verified.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: S; expect: fail)
+- [x] T-100.1 Tests: the brief's evidence rule and line format; review prints proof lines and ✗ none, FR-100.1 FR-100.2 FR-100.3 (files: tests/t_verified.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: S; expect: fail)
 - [ ] T-100.2 role-verifier.md evidence rule and proof.txt; review prints proof per FR, FR-100.1 FR-100.2 FR-100.3 (files: .sdd/core/prompts/role-verifier.md, .sdd/core/cmd/review.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: S)
 
 ## Built
