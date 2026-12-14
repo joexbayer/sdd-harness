@@ -106,6 +106,8 @@ if [ -n "$frs" ]; then
 	# Only files this item changed (FR-47.1): an adopted repo's older text can say FR-1.3 too.
 	# Uncommitted and untracked count: agents often leave new tests uncommitted until the human ships.
 	none="✗ not named in this item's changes"
+	# FR-100.2, FR-100.3: the verifier's proof line per FR; none when the file exists but lacks one.
+	proof=$ST/evidence/$ID/proof.txt
 	changed=$( { git diff --name-only --relative "$mb"; git ls-files --others --exclude-standard; } | sort -u)
 	for fr in $frs; do
 		hits=$(git grep --untracked -nwF "$fr" -- . ":(exclude)$SPECS" 2>/dev/null |
@@ -113,6 +115,7 @@ if [ -n "$frs" ]; then
 			head -n 5 | paste -sd ' ' -)
 		[ -n "$hits" ] || unnamed=1
 		printf '  %-10s %s\n' "$fr" "${hits:-$none}"
+		[ ! -f "$proof" ] || printf "    proof  %s\n" "$(awk -v f="$fr" '$1 == f { sub(/^[^ ]+ /, ""); print; exit }' "$proof" | grep . || echo "✗ none")"
 	done
 	[ -z "$unnamed" ] || echo "  (✗ is for your review only: ship does not check it)"
 fi
