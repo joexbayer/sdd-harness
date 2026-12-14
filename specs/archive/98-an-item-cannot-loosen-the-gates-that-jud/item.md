@@ -2,9 +2,10 @@
 id: 98
 type: feature
 title: An item cannot loosen the gates that judge it
-status: open
+status: shipped
 created: 2026-12-14
 approved: 26e9a7cd937dde1df03b5f5f2fe6f6a6a2046e9b 2026-12-14 joexbayer
+shipped: 2026-12-14
 ---
 # 98 An item cannot loosen the gates that judge it
 
