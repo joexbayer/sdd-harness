@@ -503,6 +503,16 @@ verified() {
 	case $_v in '' | none*) return 1 ;; esac
 }
 
+# proven_problem: one line when the "Verified by:" count is not every plan FR proven (FR-94.1 to FR-94.3):
+# no "<n> of <m>" (the first one after the model part), n != m, or m is not the plan's FR count.
+proven_problem() {
+	_c=$(verified_by | sed -n 's/^[^:]*:[^0-9]*\(.*\)$/\1/p' | grep -oE '[0-9]+ of [0-9]+' | sed -n 1p)
+	[ -n "$_c" ] || { printf '"Verified by:" gives no "<n> of <m>" count; ask the verifier for one (0 of 0 when the plan has no FRs)\n'; return; }
+	_n=${_c%% of *} _m=${_c##* of } _p=$(plan_frs | wc -l | tr -d ' ')
+	if [ "$_n" -ne "$_m" ]; then printf 'the verifier proved %s of %s FRs; prove the rest, or move what no test can prove from an FR to "Done when"\n' "$_n" "$_m"
+	elif [ "$_m" -ne "$_p" ]; then printf 'the verifier counted %s FRs, the plan has %s; ask it to count every FR in the plan\n' "$_m" "$_p"; fi
+}
+
 # verified_since: how the verified code stands now (FR-85.2): "ok\t", "changed\t<files>" (code
 # changed since the commit in "Verified by: <model> at <sha>:", specs/ left out), "gone\t" (that
 # commit is not in this branch) or "none\t" (the line names no commit). Meaningful when verified.

@@ -14,6 +14,7 @@ different model than yours, else a fresh headless session of your own CLI (e.g. 
 (or .sdd/local/prompts/role-verifier.md, which wins). It reports only findings, each with the command and its output, and never edits code or the plan.
 Fix what it finds; put its line in "## Built":
   Verified by: <its model> at <git rev-parse --short HEAD>: <n> of <m> FRs proven[, <k> inconclusive]; <findings or "no findings">
+  (m: the plan's FRs, 0 if none)
 or, only when none of these can run, `Verified by: none` and why (ship refuses it where the `verified` gate blocks).
 
 {{end}}

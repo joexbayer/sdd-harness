@@ -150,6 +150,11 @@ item_gates() {
 	# FR-22.3: someone other than the builder proved the requirements (the verifier, see finish.md).
 	[ "$(gate_level verified "$ITYPE")" = off ] || verified ||
 		gate verified "item $ID: not verified (gate verified): \"## Built\" needs a \"Verified by: <model>: …\" line, not none (the verifier step in $CMD next)$([ "$(gate_level verified "$ITYPE")" = block ] || unverified_tally)"
+	# FR-94.1 to FR-94.3: the verifier proved every FR the plan has (the verified gate owns a missing line).
+	if [ "$(gate_level proven "$ITYPE")" != off ] && [ "$(gate_level verified "$ITYPE")" != off ] && verified; then
+		_pp=$(proven_problem)
+		[ -z "$_pp" ] || gate proven "item $ID (gate proven): $_pp"
+	fi
 	# FR-85.3: stale verification warns, never blocks.
 	if [ "$(gate_level verified "$ITYPE")" != off ] && verified && [ "$(verified_since | cut -c1-2)" != ok ]; then
 		warn "item $ID: $(since_text)"

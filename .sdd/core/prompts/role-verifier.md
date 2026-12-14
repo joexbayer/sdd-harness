@@ -30,6 +30,7 @@ and do not hand the item to another verifier. Instead:
 6. Never edit code, tests or the item file, and never commit. Approve and ship are the human's.
 7. End your report with the line for "## Built":
    Verified by: <your model> at <git rev-parse --short HEAD>: <n> of <m> FRs proven[, <k> inconclusive]; <your findings in a few words, or "no findings">
+   (m is the plan's FR count, 0 when it has none: ship refuses any other m, and n below m)
 
 The project picks your model. A different model from the builder's catches what the builder
 missed: only if you wrote this item's code yourself, in this conversation, say so in your report.

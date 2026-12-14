@@ -5,7 +5,7 @@
 	profile = standard
 	base = main
 	branch = {type}/{id}-{slug}
-	gates = planned analyzed approved tasks check built verified reviewed depends
+	gates = planned analyzed approved tasks check built verified proven reviewed depends
 
 # Gate levels per profile: off, warn or block.
 #   planned    every required plan section (above "## Built") has content
@@ -17,6 +17,8 @@
 #   built      "## Built" (what was built, how it was verified) is written
 #   verified   "## Built" has a "Verified by:" line other than "none": someone other than the
 #              builder (the verifier role) proved the requirements by running them
+#   proven     the "Verified by:" count "<n> of <m>" says every FR in the plan was proven (n = m = the
+#              plan's FR count); no count, or fewer proven, is a problem
 #   reviewed   the code is what the human last saw in `sdd review` in this clone (a rebase that
 #              keeps the change keeps it reviewed; an item that changes no code needs none)
 #   tasks      the plan has tasks and every one is ticked (off for refactor and amendment);
@@ -33,6 +35,7 @@
 	built = warn
 	tasks = warn
 	verified = warn
+	proven = warn
 	reviewed = warn
 	depends = warn
 	finish = block
@@ -44,6 +47,7 @@
 	built = block
 	tasks = block
 	verified = warn
+	proven = block
 	reviewed = warn
 	depends = block
 	finish = block
@@ -55,6 +59,7 @@
 	built = block
 	tasks = block
 	verified = block
+	proven = block
 	reviewed = block
 	depends = block
 	finish = block
@@ -78,6 +83,7 @@
 	check = block
 	built = block
 	verified = block
+	proven = block
 	reviewed = block
 	tasks = off
 	code = no
