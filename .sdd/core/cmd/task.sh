@@ -187,9 +187,14 @@ reason=$(tsv 10 "$row")
 if [ -z "$test" ]; then
 	[ "$expect" != fail ] || die "$tid says expect: fail but names no test"
 	in_order
-	run_check "$ID"
-	rc=$?
-	how="the check passed"
+	if check_passed_here "$ID"; then
+		rc=0
+		how="the check already passed for this exact code"
+	else
+		run_check "$ID"
+		rc=$?
+		how="the check passed"
+	fi
 	[ "$rc" -eq 0 ] || { echo "✗ $tid: the check did not pass (log: $CHECK_LOG)"; exit 1; }
 else
 	bad=$(printf '%s\n' "$test" | masked)
