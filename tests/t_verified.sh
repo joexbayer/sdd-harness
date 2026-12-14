@@ -199,7 +199,7 @@ git commit -qam "docs: three FRs" && sdd approve >/dev/null 2>&1 || fail "re-app
 done_tasks
 echo proof >proof.txt && git add proof.txt && git commit -qm "fix(1): proof"
 built_with 'Verified by: opus at abc1234: 2 of 3 FRs proven; one gap'
-setcfg sdd.profile strict
+maincfg sdd.profile strict
 # FR-94.1: n < m is refused in strict, naming the counts and the gate.
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1)
@@ -214,11 +214,11 @@ assert_contains "$out" 'the verifier proved 4 of 3 FRs'
 built_with 'Verified by: opus at abc1234: 2 of 3 FRs proven; one gap'
 sdd review >/dev/null 2>&1
 # FR-94.1: standard blocks too.
-setcfg sdd.profile standard
+maincfg sdd.profile standard
 out=$(sdd ship 2>&1)
 assert_eq $? 1 "(standard, 2 of 3)"
 assert_contains "$out" 'the verifier proved 2 of 3 FRs'
-setcfg sdd.profile strict
+maincfg sdd.profile strict
 # FR-94.2: m differs from the plan's FR count.
 built_with 'Verified by: opus at abc1234: 2 of 2 FRs proven; no findings'
 sdd review >/dev/null 2>&1
@@ -252,7 +252,6 @@ git commit -qam "docs: two FRs" && sdd approve >/dev/null 2>&1 || fail "re-appro
 done_tasks
 echo proof >proof.txt && git add proof.txt && git commit -qm "fix(1): proof"
 built_with 'Verified by: opus at abc1234: 1 of 2 FRs proven; one gap'
-setcfg sdd.profile lite
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1) || fail "lite must still ship: $out"
 assert_contains "$out" 'warning: item 1 (gate proven): the verifier proved 1 of 2 FRs'
@@ -263,7 +262,7 @@ planned_item fix "Proof off" tasks
 done_tasks
 echo proof >proof.txt && git add proof.txt && git commit -qm "fix(1): proof"
 built_with 'Verified by: opus: looks fine'
-setcfg type.fix.verified off
+maincfg type.fix.verified off
 sdd review >/dev/null 2>&1
 out=$(sdd ship 2>&1) || fail "ship with the verified gate off failed: $out"
 assert_not_contains "$out" '(gate proven)'
