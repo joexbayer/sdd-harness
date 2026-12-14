@@ -24,6 +24,7 @@ Update the feature lines this item adds or changes.
 
 You are done when the check passes and "## Built" is written.
 Write "## Built": what changed (file:line) and its test, deviations, follow-ups.
+Commit "## Built", the Verified by line and specs/verify.md in one commit.
 {{end}}
 {{if frs}}
 Say it per FR.

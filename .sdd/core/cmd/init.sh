@@ -171,6 +171,7 @@ This repo tracks changes with $NAME (\`$DIRNAME/\`). Before changing code, run \
   agent has them (\`$CMD sync <agent>\`), with the command as fallback.
 - Start: \`$CMD new <$(types | paste -sd '|' -)> "title"\`
 - Small changes (under ~20 lines, no behaviour change) need no item.
+- One commit per task: test, code and tick together.
 - Talking to the human: give every ID its name ("item 3 (constitution)", "FR-3.6 (feature
   branches can't edit it)"), keep it short and plain, and explain terms instead of assuming.
 $end

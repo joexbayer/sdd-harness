@@ -23,6 +23,11 @@ init and two commits. A test run alone (no `SDD_TEMPLATE`) builds its repo as be
 change to what `new_repo` sets up needs no template rebuild: each run.sh builds it fresh. `t_perf*.sh` (timing budgets on a generated 100-item repo) runs only
 with `SDD_PERF=1 sh tests/run.sh` (item 56: a busy machine failed the gate), alone after the rest; `SDD_PERF_SLACK=2` doubles its budgets on a slow machine, and
 `SDD_PERF_SLACK=0.01` makes it fail on purpose so it prints every measured time.
+A full check can take ~55 min instead of ~14 when endpoint security (e.g. Microsoft Defender) scans every
+process the shell tests start; `ps -Ao pcpu,command -r | head` shows it. Then the server test "serve picks
+up a push within the interval" fails on main too: a timing flake, not your change. Run single tests and
+one full check at the end. New worktrees run `[worktree] setup` (npm ci for server/); a worktree made
+another way needs `cd server && npm ci`, or the server tests fail with ERR_MODULE_NOT_FOUND.
 Profile the suite (item 38): time each file alone with
 `SRC=$PWD SH=dash dash tests/t_x.sh` and note `uptime` (the dev Mac is often loaded by other
 sessions; numbers swing 2x). Per-line cost of one file: pipe `dash -x` through a timestamping

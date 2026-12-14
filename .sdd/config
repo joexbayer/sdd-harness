@@ -13,3 +13,5 @@
 	budget = 150
 [standards]
 	use = plain-writing
+[worktree]
+	setup = cd server && npm ci

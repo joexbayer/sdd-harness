@@ -12,6 +12,7 @@ This repo tracks changes with sdd (`.sdd/`). Before changing code, run `.sdd/bin
   agent has them (`.sdd/bin/sdd sync <agent>`), with the command as fallback.
 - Start: `.sdd/bin/sdd new <amendment|chore|contract|feature|fix|hotfix|refactor|roadmap|spike> "title"`
 - Small changes (under ~20 lines, no behaviour change) need no item.
+- One commit per task: test, code and tick together.
 - Talking to the human: give every ID its name ("item 3 (constitution)", "FR-3.6 (feature
   branches can't edit it)"), keep it short and plain, and explain terms instead of assuming.
 <!-- sdd:end -->
