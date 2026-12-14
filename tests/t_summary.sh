@@ -105,4 +105,11 @@ git switch -q feature/2-* 2>/dev/null || git switch -q "$(git branch --format='%
 sed 's/^title: .*/title: Pipes | in titles/' "$(ls specs/changes/2-*/item.md)" >"$T/t" && cp "$T/t" "$(ls specs/changes/2-*/item.md)"
 assert_contains "$(sdd summary --md)" '2 (Pipes \| in titles)'
 assert_contains "$(sdd summary --ascii)" '+---'
+# FR-102.2: on a branch cut before 11-15 shipped, the line still reads main's fixes: and Verified by.
+assert_contains "$(sdd summary --since today)" 'regret-free: 4 of 6 shipped (11 fixed by 14, 13 by 15)'
+# FR-102.1: a new fix has an empty fixes: line, and its plan step asks for it.
+git stash -q && git switch -q main
+sdd new fix "Crit" >/dev/null 2>&1 || fail "new fix failed"
+grep -qx 'fixes:' specs/changes/*-crit/item.md || fail "new fix has no fixes: line"
+assert_contains "$(sdd next)" 'Caused by a shipped item? Set `fixes: <its id>` in the frontmatter.'
 exit 0

@@ -95,7 +95,7 @@ regret_free() {
 	[ -n "$_ids" ] || return 0
 	_base=$(cfg sdd.base main)
 	{
-		git grep -hn -E '^(fixes: *[0-9]|[ \t]*([-*][ \t]+)?Verified by:)' "$_base" -- "$SPECS/archive" "$SPECS/changes" 2>/dev/null | cut -c$((${#_base} + 2))- || true
+		git grep -n -E '^(fixes: *[0-9]|[ \t]*([-*][ \t]+)?Verified by:)' "$_base" -- "$SPECS/archive" "$SPECS/changes" 2>/dev/null | cut -c$((${#_base} + 2))- || true
 		git grep -n -E '^(fixes: *[0-9]|[ \t]*([-*][ \t]+)?Verified by:)' -- "$SPECS/archive" "$SPECS/changes" 2>/dev/null || true
 	} | IDS=$_ids awk '
 		{
