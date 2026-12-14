@@ -65,4 +65,11 @@ setcfg --replace-all check.run true
 out=$(sdd review 2>&1)
 id=$(sed -n 's/^id: //p' "$ITEM")
 assert_contains "$out" "⚠ item $id: changes the check that judges it (check.run): change [check] in a chore"
+# FR-98.2: review warns when the item changed a gate key.
+new_repo
+planned_item fix "Gate off"
+setcfg type.fix.verified off
+out=$(sdd review 2>&1)
+id=$(sed -n 's/^id: //p' "$ITEM")
+assert_contains "$out" "⚠ item $id: changes the gates that judge it (type.fix.verified): change them in a chore"
 echo ok

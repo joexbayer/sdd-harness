@@ -238,6 +238,28 @@ setcfg sdd.remote origin
 echo o >o.txt && git add o.txt && git commit -qm "fix(1): code"
 fill "$ITEM" built && git commit -qam "docs(1): built"
 out=$(sdd ship 2>&1) || fail "a [sdd] edit should ship: $out"
+# FR-98.1: a fix that changes a gate key is refused naming it; FR-98.3: a chore may.
+new_repo
+planned_item fix "Lite profile"
+setcfg sdd.profile lite
+echo p >p.txt && git add p.txt && git commit -qm "fix(1): code"
+fill "$ITEM" built && git commit -qam "docs(1): built"
+out=$(sdd ship 2>&1)
+assert_eq $? 1 "(fix edits sdd.profile)"
+assert_contains "$out" "item $(sed -n 's/^id: //p' "$ITEM"): changes the gates that judge it (sdd.profile): change them in a chore"
+new_repo
+planned_item fix "Gate off"
+setcfg type.fix.verified off
+echo g >g.txt && git add g.txt && git commit -qm "fix(1): code"
+fill "$ITEM" built && git commit -qam "docs(1): built"
+out=$(sdd ship 2>&1)
+assert_eq $? 1 "(fix edits type.fix.verified)"
+assert_contains "$out" "(type.fix.verified): change them in a chore"
+new_repo
+planned_item chore "Strict profile"
+setcfg sdd.profile strict
+fill "$ITEM" built && git commit -qam "docs(1): built"
+out=$(sdd ship 2>&1) || fail "chore changing sdd.profile should ship: $out"
 # FR-75.1: a duplicated run line, and a deleted config, still name the key, with no git noise.
 new_repo
 planned_item fix "Twice"
