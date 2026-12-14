@@ -28,6 +28,9 @@ process the shell tests start; `ps -Ao pcpu,command -r | head` shows it. Then th
 up a push within the interval" fails on main too: a timing flake, not your change. Run single tests and
 one full check at the end. New worktrees run `[worktree] setup` (npm ci for server/); a worktree made
 another way needs `cd server && npm ci`, or the server tests fail with ERR_MODULE_NOT_FOUND.
+Prompt word ceilings (t_prompts_tests.sh) stop bloat. When the default model changes, re-read the step
+prompts and cut what the new model does unasked (an AI Engineer 2026 talk found ~70% of skill text already
+known to the model); never cut the protected sentences.
 Profile the suite (item 38): time each file alone with
 `SRC=$PWD SH=dash dash tests/t_x.sh` and note `uptime` (the dev Mac is often loaded by other
 sessions; numbers swing 2x). Per-line cost of one file: pipe `dash -x` through a timestamping
