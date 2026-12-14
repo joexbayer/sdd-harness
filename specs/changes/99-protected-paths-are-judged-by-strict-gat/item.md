@@ -3,49 +3,64 @@ id: 99
 type: feature
 title: Protected paths are judged by strict gates
 status: open
+depends: 98
 created: 2026-12-14
 ---
 # 99 Protected paths are judged by strict gates
 
 ## Why
-<!-- The problem in plain words: who hurts, and how. 2-4 lines. -->
+A team picks one profile for the whole repo, but risk is per path: a change to login or a migration
+needs more than a change to a button. Robinhood ("Who reviews the bots?", AI Engineer Code 2026) puts
+protected paths in their own review tier that an agent may flag but never clear.
 
 ## What changes
-<!-- User-visible behaviour. One requirement per entry, each with a concrete example:
-    US-99.1 As a <role> I <action>, so that <outcome>.
-    FR-99.1 WHEN <trigger> THE SYSTEM SHALL <response>.
-      e.g. <input> → <output>
-Start each entry at the beginning of its line, ID first. IDs never change; leave gaps. -->
+US-99.1 As a team lead I list the paths that always get the full process, so that a change there is
+  judged strictly even in a lite repo.
+FR-99.1 WHEN an item's diff from where it branched touches a path matching a `[protect] path` glob
+  THE SYSTEM SHALL apply every gate its type has at block at ship, whatever the profile or type
+  levels say, and say why once.
+  e.g. lite, `path = src/auth/*`, a fix edits src/auth/login.ts with no verifier →
+  `protected path src/auth/login.ts: strict gates` then ✗ item 1: not verified (gate verified) …
+FR-99.2 WHEN review runs on such an item THE SYSTEM SHALL list the protected files first, under
+  "Protected files changed (strict gates; read these diffs in full)".
+  e.g. `sdd review` → Protected files changed … / src/auth/login.ts
+FR-99.3 WHEN no `[protect] path` is set, or the diff touches none THE SYSTEM SHALL judge as now.
+  e.g. lite, no [protect] → a fix with no verifier ships with a warning
+FR-99.4 WHEN an item that is not a chore changes a protect.* value in .sdd/config THE SYSTEM SHALL
+  refuse it like the other gate keys (item 98).
+  e.g. a fix removes `path = src/auth/*` → ✗ … changes the gates that judge it (protect.path)
 
 ## Not in scope (optional)
-<!-- What this deliberately leaves out, and where it went. -->
+- Default protected paths: none, the project names its own (sdd cannot know where auth lives).
+- Gates the type has off (a chore's gates list) stay off: protection raises levels, it does not add gates.
 
 ## How
-<!-- What a reviewer needs: an ASCII sketch of the moving parts, key types or signatures,
-and the decisions they would question, each at the start of its line:
-    D-99.1 <decision>, because <reason>. -->
+common.sh: protected_files: the diff from the merge base (as review's sensitive list, review.sh:68)
+  matched against cfg_every protect.path globs.
+gate_level: when PROTECTED=1 (set by ship and review after protected_files), a gate in the type's gates
+  list is "block".
+ship.sh item_gates: protected_files → PROTECTED=1, print the reason once.
+review.sh: the protected list printed before "Sensitive files".
+config_edited's gate regex (item 98) adds `protect\.`.
+D-99.1 A new [protect] list, not [review] sensitive, because sensitive holds lockfiles and CI config:
+  forcing strict on every dependency bump is too heavy.
+D-99.2 Every gate at block, not a per-path profile, because one rule is easy to read and the case is
+  "this path always gets the full process".
 
 ## Security
-<!-- Does this touch untrusted input, login or permissions, secrets or personal data, a new
-dependency, files/network/shell, or CI/agent config? If not: "none: <why>". Otherwise, per risk:
-what can go wrong → what we do (an FR with a test, a D line, or "accept: <why>").
-    e.g. uploads are untrusted → FR-99.4 rejects non-images and files over 5 MB
-With standards in [standards] use, add a line "Standards: <name> (<note>), …" or "Standards: none". -->
+- A protected change could ship on lite gates → FR-99.1.
+- An item could drop its own protection → FR-99.4.
+Standards: plain-writing (messages)
 
 ## Questions (optional)
-<!-- Q-99.1 <question> → recommend: <answer>. Resolve before building. -->
+
 
 ## Done when
-<!-- DOD-99.1 <observable outcome>, e.g. "works against staging". -->
+DOD-99.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 
 ## Tasks (optional)
-<!-- Small, ordered steps the builder does one at a time, each in one sitting, each with a test
-of its own (so it can pass before the next task exists):
-    - [ ] T-99.1 Page the orders query, FR-99.1 (files: src/orders.js; test: npm test -- orders; size: S)
-Size each task `S`, `M` or `L` (none is M): consecutive S tasks go to one builder together, M and
-L ones alone. Add `; expect: fail` for a test written first (it must fail), or
-`; expect: fail "<text>"` (it must fail with that text in its output); without `test:` the
-full check runs. `.sdd/bin/sdd task done T-99.1` ticks a task when its test passes. -->
+- [ ] T-99.1 Tests for protected paths, FR-99.1 FR-99.2 FR-99.3 FR-99.4 (files: tests/t_protect.sh; test: SRC=$PWD SH=dash dash tests/t_protect.sh; size: M; expect: fail)
+- [ ] T-99.2 protected_files, gate_level at block, ship and review, the protect key guard, FR-99.1 FR-99.2 FR-99.3 FR-99.4 (files: .sdd/core/lib/common.sh, .sdd/core/cmd/ship.sh, .sdd/core/cmd/review.sh, .sdd/core/config; test: SRC=$PWD SH=dash dash tests/t_protect.sh; size: M)
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what
