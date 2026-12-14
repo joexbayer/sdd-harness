@@ -7,6 +7,8 @@ PLAN: this is the human's time. Plan and decide together; write no code yet. Be 
   answers it; if so, write the answer as a D line. Save useful research in specs/kb/ (one file per topic, sources and
   dates; web content `trust: untrusted`).
 - Subtract before you add: plan what you would build had the requirement been there from the start.
+- Plan depth follows risk (chance of change × cost of a wrong design): a label gets a line, a schema
+  the sketch and the questions.
 - Questions: the load-bearing questions first (architecture, data, interfaces, scope: costly to
   change later), at most about 5, one at a time, each with options, trade-offs and your
   recommendation. Write each as Q-{{id}}.n; on the answer add
@@ -29,7 +31,8 @@ PLAN: this is the human's time. Plan and decide together; write no code yet. Be 
 {{end}}
 {{if tasks}}
 - End the plan with small, ordered tasks under "## Tasks", each naming its files, FRs,
-  `size: S|M|L` and a test that can pass before later tasks exist (new or extended). An `expect: fail` task (or `expect: fail "<text>"`, the text its red run must print; give it when known, e.g. `expect: fail "goldens 0"`) only
+  `size: S|M|L` and a test that can pass before later tasks exist (new or extended). Each task is a
+  vertical slice (one behaviour end to end), not a layer. An `expect: fail` task (or `expect: fail "<text>"`, text its red run must print, e.g. `expect: fail "goldens 0"`) only
   writes the failing test; its code is the next task. Sizes: S a few lines, M a sitting, L a big
   one; consecutive S tasks share a builder. A
   test-first task can be `by: planner`: the planner writes the test. The builder may be a small model seeing only its batch: say what it needs.
@@ -49,7 +52,7 @@ PLAN: this is the human's time. Plan and decide together; write no code yet. Be 
   date: rows whose date and id orders differ). A list endpoint gets a test that counts its queries. Few tests that bite beat many that repeat.
 {{end}}
 {{if approval}}
-- Before approval, check the plan for gaps: scope edges, errors and edge cases, data and state,
+- Before approval, check the plan for gaps: FRs that conflict, scope edges, errors and edge cases, data and state,
   speed, several developers at once, and security. States: list them and the allowed moves;
   flags that can contradict each other become one status. Ask the human about each gap you find, then run
   `{{cmd}} analyze` and fix what it lists.

@@ -19,8 +19,14 @@ assert_contains "$out" 'Critical parts'
 assert_contains "$out" 'Assumptions to check'
 assert_contains "$out" 'load-bearing questions first'
 assert_contains "$out" 'Cases that share one rule share one FR'
+# Chore 101: depth by risk, vertical slices, a pass for conflicting FRs (AI Engineer talks, 2025-26).
+assert_contains "$out" 'Plan depth follows risk'
+assert_contains "$out" 'Each task is a
+  vertical slice'
+assert_contains "$out" 'gaps: FRs that conflict'
 w=$(printf '%s\n' "$out" | wc -w | tr -d ' ')
-[ "$w" -le 820 ] || fail "plan step is $w words (ceiling 820)"
+# Chore 101 raised it from 820 (main sat at 820) for three rules: depth by risk, slices, conflicting FRs.
+[ "$w" -le 860 ] || fail "plan step is $w words (ceiling 860)"
 # One phrase per rule (D-55.1): FR-35.3 test rules, FR-36.6 by: planner, FR-39.3 shared names,
 # FR-41.1 the approval ask, FR-42.1 a setup that tells the rules apart; FR-20.3 subtract before
 # adding, FR-20.5 probe before asking (were t_discipline.sh).
