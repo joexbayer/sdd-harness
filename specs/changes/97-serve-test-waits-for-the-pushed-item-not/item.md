@@ -34,7 +34,7 @@ none: the bug is in the test itself, and it fails only on a slow machine, so no 
 demand. Proof: `cd server && node --test test/http.test.ts` passes here, where it failed at 5 s.
 
 ## Tasks
-- [ ] T-97.1 Pushed-item wait: 60 s deadline, FR-97.1 (files: server/test/http.test.ts; test: cd server && node --test test/http.test.ts; size: S)
+- [x] T-97.1 Pushed-item wait: 60 s deadline, FR-97.1 (files: server/test/http.test.ts; test: cd server && node --test test/http.test.ts; size: S)
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what
