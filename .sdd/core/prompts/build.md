@@ -53,7 +53,7 @@ done; stop only where a rule says so. Be brief.
 {{if code}}
 - Comments: prose only for why the code can't say itself, one line; never restate the code or
   its history.
-- Run only the current task's test; run `{{cmd}} check` (0 passed, 1 failed, 3 no tests ran)
+- Run only the current task's test; run `{{cmd}} check` (0 pass, 1 fail, 3 no tests)
   once at finish and for a task without one. Never re-run a passed check on unchanged code.
   Report only commands you ran. Commit once per task: its test, code and tick together; notes ride in
   the next commit.
