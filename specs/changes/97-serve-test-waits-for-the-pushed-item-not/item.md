@@ -4,6 +4,7 @@ type: fix
 title: serve test waits for the pushed item, not a 5 s machine-speed guess
 status: open
 created: 2026-12-14
+approved: 31985527cfaeb040d6925685aabeca4ea93edb6b 2026-12-14 joexbayer
 ---
 # 97 serve test waits for the pushed item, not a 5 s machine-speed guess
 
