@@ -3,49 +3,61 @@ id: 100
 type: feature
 title: The verifier writes a per-FR proof list from what it ran
 status: open
+depends: 94
 created: 2026-12-14
 ---
 # 100 The verifier writes a per-FR proof list from what it ran
 
 ## Why
-<!-- The problem in plain words: who hurts, and how. 2-4 lines. -->
+The verifier's line says "n of m FRs proven" but not how each was proven, so the human cannot see
+whether a "proven" rests on a command or on the builder's own notes. ZoomInfo ("Your judge is
+hallucinating too", AI Engineer Code 2026): an LLM judge believed the agent's story over the tool output
+and was right ~65% of the time; yes/no questions answered from evidence caught 623 failures vs 294.
 
 ## What changes
-<!-- User-visible behaviour. One requirement per entry, each with a concrete example:
-    US-100.1 As a <role> I <action>, so that <outcome>.
-    FR-100.1 WHEN <trigger> THE SYSTEM SHALL <response>.
-      e.g. <input> → <output>
-Start each entry at the beginning of its line, ID first. IDs never change; leave gaps. -->
+US-100.1 As a human reviewing an item I see, per FR, the command that proved it and the output line,
+  so that I can trust or question each "proven".
+FR-100.1 WHEN the verifier runs THE SYSTEM SHALL tell it (role-verifier.md) to answer each FR yes, no
+  or inconclusive only from a command it ran itself, never from "## Built", the builder's report or code
+  comments, and to write one line per FR to `<git common dir>/sdd/evidence/<id>/proof.txt`:
+  `FR-<id>.<n> yes|no|inconclusive: <command> → <the output line that shows it>`.
+  e.g. `FR-12.3 yes: sh tests/t_page.sh → ok 20 rows`
+FR-100.2 WHEN review runs and proof.txt has a line for an FR THE SYSTEM SHALL print it under that FR in
+  the requirements list.
+  e.g.   FR-12.3   tests/t_page.sh:14
+           proof  yes: sh tests/t_page.sh → ok 20 rows
+FR-100.3 WHEN review runs and proof.txt exists but has no line for an FR THE SYSTEM SHALL show
+  `proof  ✗ none` under it.
+  e.g. proof.txt lists FR-12.1 only → FR-12.2 shows `proof  ✗ none`
 
 ## Not in scope (optional)
-<!-- What this deliberately leaves out, and where it went. -->
+- Ship checking proof.txt: evidence lives in this clone only, and the count gate (item 94) already
+  blocks unproven FRs.
+- No proof.txt at all (an older verifier run): review shows nothing extra.
 
 ## How
-<!-- What a reviewer needs: an ASCII sketch of the moving parts, key types or signatures,
-and the decisions they would question, each at the start of its line:
-    D-100.1 <decision>, because <reason>. -->
+role-verifier.md step 2: the evidence rule and the proof.txt line format (finish.md unchanged: the
+  verifier writes the file).
+review.sh FR list (~102): after each FR's hits line, grep "^$fr " proof.txt → print "proof  <rest>",
+  or "proof  ✗ none" when the file exists.
+D-100.1 A plain text file next to the evidence item 90 already saves, because review already lists that
+  folder and a line per FR is easy for a human and a test to read.
+D-100.2 depends: 94, because both edit role-verifier.md's step 7 area.
 
 ## Security
-<!-- Does this touch untrusted input, login or permissions, secrets or personal data, a new
-dependency, files/network/shell, or CI/agent config? If not: "none: <why>". Otherwise, per risk:
-what can go wrong → what we do (an FR with a test, a D line, or "accept: <why>").
-    e.g. uploads are untrusted → FR-100.4 rejects non-images and files over 5 MB
-With standards in [standards] use, add a line "Standards: <name> (<note>), …" or "Standards: none". -->
+none: the verifier writes and review reads a file under the git dir of this clone; review prints its
+lines as text and never runs them.
+Standards: plain-writing
 
 ## Questions (optional)
-<!-- Q-100.1 <question> → recommend: <answer>. Resolve before building. -->
+
 
 ## Done when
-<!-- DOD-100.1 <observable outcome>, e.g. "works against staging". -->
+DOD-100.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 
 ## Tasks (optional)
-<!-- Small, ordered steps the builder does one at a time, each in one sitting, each with a test
-of its own (so it can pass before the next task exists):
-    - [ ] T-100.1 Page the orders query, FR-100.1 (files: src/orders.js; test: npm test -- orders; size: S)
-Size each task `S`, `M` or `L` (none is M): consecutive S tasks go to one builder together, M and
-L ones alone. Add `; expect: fail` for a test written first (it must fail), or
-`; expect: fail "<text>"` (it must fail with that text in its output); without `test:` the
-full check runs. `.sdd/bin/sdd task done T-100.1` ticks a task when its test passes. -->
+- [ ] T-100.1 Tests: the brief's evidence rule and line format; review prints proof lines and ✗ none, FR-100.1 FR-100.2 FR-100.3 (files: tests/t_verified.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: S; expect: fail)
+- [ ] T-100.2 role-verifier.md evidence rule and proof.txt; review prints proof per FR, FR-100.1 FR-100.2 FR-100.3 (files: .sdd/core/prompts/role-verifier.md, .sdd/core/cmd/review.sh; test: SRC=$PWD SH=dash dash tests/t_verified.sh; size: S)
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what
