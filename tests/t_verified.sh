@@ -59,8 +59,8 @@ sdd check >/dev/null 2>&1 || fail "check failed"
 built_with ''
 assert_contains "$(sdd review)" 'Verified by: (missing)'
 assert_contains "$(sdd review)" 'check   '
-# FR-22.3: strict blocks a missing line and "none", naming the gate.
-setcfg sdd.profile strict
+# FR-22.3: strict blocks a missing line and "none", naming the gate (set on main: an item cannot change its gates, FR-98.1).
+maincfg sdd.profile strict
 out=$(sdd ship 2>&1)
 assert_eq $? 1 "(strict, no Verified by)"
 assert_contains "$out" 'not verified (gate verified)'

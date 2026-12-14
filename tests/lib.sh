@@ -52,6 +52,15 @@ use_narrowbot() {
 
 # setcfg <git-config args...>: change the project config and commit it (ship needs a clean tree).
 setcfg() { git config -f .sdd/config "$@" && git commit -qm "test: config" -- .sdd/config; }
+# maincfg <git config args>: setcfg on main, then rebase the item branch onto it. An item may not change its
+# own gates (FR-98.1), so gate keys come from the base.
+maincfg() {
+	_b=$(git branch --show-current)
+	_d=$(git status --porcelain)
+	[ -z "$_d" ] || git stash push -q -u
+	git switch -q main && setcfg "$@" && git switch -q "$_b" && git rebase -q main
+	[ -z "$_d" ] || git stash pop -q
+}
 
 # fill <file> [plan|built|all]: put content under the "## " headings of that part
 # (plan = above "## Built"; default all).

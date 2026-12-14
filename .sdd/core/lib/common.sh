@@ -1281,20 +1281,26 @@ bent_tests() {
 		done
 }
 
-# check_edited: FR-75.1's line when an item that is not a chore changes any check.* value in
-# .sdd/config from where it branched off the base, or nothing.
-check_edited() {
+# config_edited <regex> <what> <hint>: FR-75.1/FR-98.1's line when an item that is not a chore changes a
+# .sdd/config key matching <regex> from where it branched off the base, or nothing.
+config_edited() {
 	[ "$ITYPE" != chore ] || return 0
 	_mb=$(git merge-base "$(cfg sdd.base main)" HEAD) || return 0
 	git cat-file -e "$_mb:.sdd/config" 2>/dev/null || return 0
-	_old=$(git config --blob "$_mb:.sdd/config" --get-regexp '^check\.' | sort)
-	_new=$(git config --blob "HEAD:.sdd/config" --get-regexp '^check\.' 2>/dev/null | sort)
+	_old=$(git config --blob "$_mb:.sdd/config" --get-regexp "$1" | sort)
+	_new=$(git config --blob "HEAD:.sdd/config" --get-regexp "$1" 2>/dev/null | sort)
 	[ "$_old" != "$_new" ] || return 0
 	# A key whose lines differ in count between the two sides, so a duplicated line counts too.
 	_keys=$({ printf '%s\n' "$_old" | sed 's/^/o /'; printf '%s\n' "$_new" | sed 's/^/n /'; } |
 		awk 'NF > 1 { k = substr($0, 3); c[k] += ($1 == "o") ? 1 : -1 }
 			END { for (k in c) if (c[k]) { split(k, f, " "); print f[1] } }' | sort -u | paste -sd, - | sed 's/,/, /g')
-	echo "item $ID: changes the check that judges it ($_keys): change [check] in a chore"
+	echo "item $ID: changes $2 ($_keys): $3"
+}
+
+# check_edited: the lines for a changed [check] (FR-75.1) and for changed gate keys (FR-98.1).
+check_edited() {
+	config_edited '^check\.' "the check that judges it" "change [check] in a chore"
+	config_edited '^(sdd\.(profile|gates)|profile\.|type\.|standards\.)' "the gates that judge it" "change them in a chore"
 }
 
 # usage_on: usage tracking is switched on ([usage] track = true, yours or the project's); off by
