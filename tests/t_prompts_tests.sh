@@ -90,7 +90,7 @@ done
 assert_contains "$out" "Run only the current task's test"
 assert_contains "$out" 'once at finish'
 # Chore 92: one commit per task; the finish notes in one commit.
-assert_contains "$out" 'Commit once per task: its test, code and tick together'
+assert_contains "$out" 'Commit once per task: test, code and tick; notes ride in the next.'
 assert_contains "$out" 'the Verified by line and specs/verify.md in one commit'
 assert_not_contains "$out" 'Commit as you go'
 # FR-76.3 the verifier tags findings; FR-76.4 a later round checks the earlier fixes first.

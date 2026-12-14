@@ -55,6 +55,5 @@ done; stop only where a rule says so. Be brief.
   its history.
 - Run only the current task's test; run `{{cmd}} check` (0 pass, 1 fail, 3 no tests)
   once at finish and for a task without one. Never re-run a passed check on unchanged code.
-  Report only commands you ran. Commit once per task: its test, code and tick together; notes ride in
-  the next commit.
+  Report only commands you ran. Commit once per task: test, code and tick; notes ride in the next.
 {{end}}
