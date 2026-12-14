@@ -8,44 +8,53 @@ created: 2026-12-14
 # 98 An item cannot loosen the gates that judge it
 
 ## Why
-<!-- The problem in plain words: who hurts, and how. 2-4 lines. -->
+An item branch can edit .sdd/config to set `profile = lite`, drop a gate from `gates`, or set a type's gate
+to off, and ship then judges the item by those weaker rules. Review only lists the file as sensitive.
+Factory's "Earning autonomy" talk (AI Engineer Code 2026): the risk judge reads its policy from main, so
+a change cannot rewrite its own rules. sdd already does this for [check] (FR-75.1, check_edited) and for
+the constitution (constitution_guard), not for the gates.
 
 ## What changes
-<!-- User-visible behaviour. One requirement per entry, each with a concrete example:
-    US-98.1 As a <role> I <action>, so that <outcome>.
-    FR-98.1 WHEN <trigger> THE SYSTEM SHALL <response>.
-      e.g. <input> → <output>
-Start each entry at the beginning of its line, ID first. IDs never change; leave gaps. -->
+US-98.1 As a human shipping an item I know it was judged by the gates on the base branch, so that an
+  item cannot pass by loosening its own rules.
+FR-98.1 WHEN an item that is not a chore changes, from where it branched, any value of sdd.profile,
+  sdd.gates, profile.*, type.* or standards.* in .sdd/config THE SYSTEM SHALL refuse to ship it,
+  naming the keys.
+  e.g. a fix sets `profile = lite` → ✗ item 1: changes the gates that judge it (sdd.profile): change
+  them in a chore
+FR-98.2 WHEN review runs on such an item THE SYSTEM SHALL warn with the same line.
+  e.g. `sdd review` → ⚠ item 1: changes the gates that judge it (type.fix.verified): change them in a chore
+FR-98.3 WHEN a chore changes those keys, or any item changes other [sdd] keys (e.g. sdd.remote) THE
+  SYSTEM SHALL ship it as now.
+  e.g. a chore sets `profile = strict` → ships
 
 ## Not in scope (optional)
-<!-- What this deliberately leaves out, and where it went. -->
+- The user's own ~/.config/sdd/config: it only applies where the project sets nothing.
+- Reading the gates from the base branch instead of refusing: a refusal is what [check] already does,
+  and it is one rule to learn.
 
 ## How
-<!-- What a reviewer needs: an ASCII sketch of the moving parts, key types or signatures,
-and the decisions they would question, each at the start of its line:
-    D-98.1 <decision>, because <reason>. -->
+common.sh: check_edited (FR-75.1) becomes config_edited <regex> <what>, called twice:
+  config_edited '^check\.' "the check that judges it ... change [check] in a chore"   (unchanged text)
+  config_edited '^(sdd\.(profile|gates)|profile\.|type\.|standards\.)' "the gates that judge it ..."
+ship.sh:197 and review.sh:50 call both.
+D-98.1 Any change to those keys is refused, stricter too, because telling stricter from looser across
+  profiles, types and gate lists is complex and a chore is the place for policy changes.
+D-98.2 Same merge-base comparison as check_edited (common.sh:1276), so a rebase never trips it.
 
 ## Security
-<!-- Does this touch untrusted input, login or permissions, secrets or personal data, a new
-dependency, files/network/shell, or CI/agent config? If not: "none: <why>". Otherwise, per risk:
-what can go wrong → what we do (an FR with a test, a D line, or "accept: <why>").
-    e.g. uploads are untrusted → FR-98.4 rejects non-images and files over 5 MB
-With standards in [standards] use, add a line "Standards: <name> (<note>), …" or "Standards: none". -->
+- An item could weaken its own gates → FR-98.1 refuses it at ship, FR-98.2 warns at review.
+Standards: plain-writing (messages)
 
 ## Questions (optional)
-<!-- Q-98.1 <question> → recommend: <answer>. Resolve before building. -->
+
 
 ## Done when
-<!-- DOD-98.1 <observable outcome>, e.g. "works against staging". -->
+DOD-98.1 `sdd check` passes and `SDD_PERF=1 sh tests/run.sh /bin/sh` passes.
 
 ## Tasks (optional)
-<!-- Small, ordered steps the builder does one at a time, each in one sitting, each with a test
-of its own (so it can pass before the next task exists):
-    - [ ] T-98.1 Page the orders query, FR-98.1 (files: src/orders.js; test: npm test -- orders; size: S)
-Size each task `S`, `M` or `L` (none is M): consecutive S tasks go to one builder together, M and
-L ones alone. Add `; expect: fail` for a test written first (it must fail), or
-`; expect: fail "<text>"` (it must fail with that text in its output); without `test:` the
-full check runs. `.sdd/bin/sdd task done T-98.1` ticks a task when its test passes. -->
+- [ ] T-98.1 Tests for gate-key edits, FR-98.1 FR-98.2 FR-98.3 (files: tests/t_ship.sh, tests/t_reviewed.sh; test: SRC=$PWD SH=dash dash tests/t_ship.sh && SRC=$PWD SH=dash dash tests/t_reviewed.sh; size: S; expect: fail)
+- [ ] T-98.2 config_edited for [check] and the gate keys, in ship and review, FR-98.1 FR-98.2 FR-98.3 (files: .sdd/core/lib/common.sh, .sdd/core/cmd/ship.sh, .sdd/core/cmd/review.sh; test: SRC=$PWD SH=dash dash tests/t_ship.sh && SRC=$PWD SH=dash dash tests/t_reviewed.sh; size: S)
 
 ## Built
 <!-- Written by the agent at the end of the build, for the review: per requirement what
