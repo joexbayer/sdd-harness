@@ -13,10 +13,10 @@ and do not hand the item to another verifier. Instead:
    `$(git rev-parse --git-common-dir)/sdd/evidence/<item id>/`, naming the files in the finding or report. A new function, file, table or stored
    value that nothing calls or reads is a finding, and so is a test that only repeats another
    test's case, a list with no limit, a query inside a loop, or a new flag or status whose bad
-   Answer each FR yes, no or inconclusive only from a command you ran, never from "## Built", the builder's
-   report or code comments. Write one line per FR to `$(git rev-parse --git-common-dir)/sdd/evidence/<item id>/proof.txt`:
+   combinations nothing prevents. Answer each FR yes, no or inconclusive
+   only from a command you ran, never from "## Built", the builder's report or code comments. Write one line per FR to
+   `$(git rev-parse --git-common-dir)/sdd/evidence/<item id>/proof.txt`:
    `FR-<id>.<n> yes|no|inconclusive: <command> → <the output line that shows it>`
-   combinations nothing prevents.
 3. Tag each finding must-fix, should-fix, nit or pre-existing (a bug the item did not cause).
    On a later round, check the earlier round's findings and their fixes first and look near
    them; do not re-check everything from scratch.
